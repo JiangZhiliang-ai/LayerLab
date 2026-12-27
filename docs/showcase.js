@@ -116,13 +116,35 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObse
   }, { threshold: 0.23 });
   observer.observe(film);
 }
-let report = false;
-el("toggleproof").onclick = () => {
-  report = !report;
-  el("batchshot").src = report ? "showcase/queue.png?v=011" : "showcase/batch.png?v=011";
-  el("batchtxt").textContent = report ? "按层数拆图，两张图都已处理完成。" : "查看右侧图层面板中的两组素材。";
-  el("batchshot").alt = el("batchtxt").textContent;
-  el("toggleproof").textContent = report ? "查看拆分结果" : "查看批量记录";
+const batchImage = el("batchshot");
+const batchCaption = el("batchtxt");
+const batchSwitch = el("toggleproof");
+const batchViews = [
+  { src: batchImage.getAttribute("src"), alt: batchImage.alt,
+    caption: batchCaption.textContent, button: batchSwitch.textContent },
+  { src: "showcase/queue.png?v=011", alt: "按物件提取的批量记录，木柜和沙滩两张图各拆出两个物件和一层背景",
+    caption: "按物件提取，两张图共 4 件素材。", button: "查看拆分结果" }
+];
+let batchView = 0;
+batchSwitch.onclick = async () => {
+  if (batchSwitch.disabled) return;
+  const next = batchViews[1 - batchView];
+  batchSwitch.disabled = true;
+  try {
+    // Keep the current caption and screenshot together until the next image is ready.
+    const preload = new Image();
+    preload.src = next.src;
+    await preload.decode();
+    batchImage.src = next.src;
+    batchImage.alt = next.alt;
+    batchCaption.textContent = next.caption;
+    batchSwitch.textContent = next.button;
+    batchView = 1 - batchView;
+  } catch {
+    batchSwitch.textContent = "加载失败，点击重试";
+  } finally {
+    batchSwitch.disabled = false;
+  }
 };
 
 function toggleRoom() {
