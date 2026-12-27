@@ -64,8 +64,8 @@ update();
 
 const clips = {
   select: "只需要透明素材时，在原照片上点选摆件，检查耳尖和尾巴，点击「单层 PNG」。原图保持不变。",
-  flow: "打开内置六层示例，把金色猫摆件从木柜拖到沙滩。书本单独占一层，留在原位。",
-  light: "选择「光影融合」，让摆件的颜色贴近海岸的光线。新生成的投影会单独占一层。",
+  flow: el("instruction").textContent,
+  light: "选中海岸照上的摆件，打开「图层精修 → 光影融合」，点「融合到下方图片」。投影会单独占一层。",
   journey: "打开「素材关系」，从流转记录中恢复提取时的版本。摆件回到木柜上，关联的投影也会一同移除。"
 };
 const buttons = document.querySelectorAll("[data-clip]");

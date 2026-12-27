@@ -73,8 +73,8 @@ def tree_files():
             if ".git" not in p.relative_to(TREE).parts and p.name != ".DS_Store" and p.is_file()}
 
 
-def check(files, archive):
-    paths = tree_files()
+def check(files, archive, *, check_tree=True):
+    paths = tree_files() if check_tree else {}
     problems = [f"unexpected file in release directory: {n}" for n in paths.keys() - files.keys()]
     with ZipFile(archive) as z:
         expected = {"LayerLab/" + name for name in files}
@@ -85,7 +85,8 @@ def check(files, archive):
             problems.append(f"ZIP file list differs: {sorted(entries ^ expected)}")
         for name, (data, mode) in files.items():
             path = paths.get(name)
-            if not path or path.read_bytes() != data or (path.stat().st_mode & 0o111) != (mode & 0o111):
+            if check_tree and (not path or path.read_bytes() != data
+                               or (path.stat().st_mode & 0o111) != (mode & 0o111)):
                 problems.append(f"missing or different in release directory: {name}")
             entry = "LayerLab/" + name
             if entry in entries and (z.read(entry) != data or (z.getinfo(entry).external_attr >> 16) & 0o777 != mode):
@@ -127,8 +128,16 @@ def build(files):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="check existing files without rewriting them")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="check existing files without rewriting them")
+    mode.add_argument("--check-archive", type=Path, metavar="ZIP",
+                      help="compare a downloaded LayerLab-source.zip to this checkout without writing files")
     args = parser.parse_args()
+    if args.check_archive is not None:
+        files = sources()
+        check(files, args.check_archive, check_tree=False)
+        print(f"Verified {len(files)} source files in {args.check_archive}")
+        raise SystemExit(0)
     if not args.check:
         build(sources())
     files = sources()

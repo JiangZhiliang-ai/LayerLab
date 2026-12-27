@@ -2,13 +2,15 @@
 <h1 align="center">LayerLab</h1>
 <p align="center"><strong>把平面图片拆成可编辑的图层</strong></p>
 <p align="center">从照片里提取商品，拖到新场景里，导出透明 PNG 或分层 PSD。<br>在无限画布上批量处理多张图片，模型在本机运行，原图无需上传。</p>
-<p align="center"><a href="https://jiangzhiliang-ai.github.io/LayerLab/?v=011b"><strong>在线拖动示例</strong></a>　·　<a href="https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip">下载源码 ZIP</a>　·　<a href="#安装与使用">安装与使用</a>　·　<a href="LayerLab/README.md#配置精修服务">精修服务配置</a></p>
+<p align="center"><a href="https://jiangzhiliang-ai.github.io/LayerLab/?v=012"><strong>在线拖动示例</strong></a>　·　<a href="https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip">下载源码 ZIP</a>　·　<a href="#安装与使用">安装与使用</a>　·　<a href="LayerLab/README.md#配置精修服务">精修服务配置</a></p>
 
-[![在内置六层示例中，把金色猫摆件从木柜拖到海岸照里](https://jiangzhiliang-ai.github.io/LayerLab/showcase/flow.gif?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b#how)
+[![在内置六层示例中，把金色猫摆件从木柜拖到海岸照里](https://jiangzhiliang-ai.github.io/LayerLab/showcase/flow.gif?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=012#how)
 
-**[在线切换摆件图层](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b#room)**　·　[下载家居六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/room.psd?v=011)
+**[在线切换摆件图层](https://jiangzhiliang-ai.github.io/LayerLab/?v=012#room)**　·　[下载家居六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/room.psd?v=011)
 
-在内置的家居示例里，金色猫摆件和书本各占一层。把摆件拖到海边，书本留在原位。用「光影融合」添加投影后，导出的 [海岸 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.psd?v=011) 里，摆件、投影和背景可以分开调整。
+在本地工作台点左上角的画布名称，选「双图示例」。保留默认设置，点「查看示例拆分结果」，就能把金色猫摆件从木柜拖到海边，书本留在原位。
+
+用「光影融合」添加投影后，导出的 [海岸 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.psd?v=011) 里，摆件、投影和背景可以分开调整。
 
 | 摆件在木柜上 | 移开摆件，书本留在原位 |
 | :---: | :---: |
@@ -25,7 +27,9 @@
 <details>
 <summary><strong>查看光影融合和投影效果</strong></summary>
 
-在六层示例里把摆件拖到海岸照，选择「光影融合 → 融合到下方图片」。投影是独立图层，可以单独减淡或关闭。
+把摆件拖到海岸照上，选中摆件，打开「图层精修 → 光影融合」，点「融合到下方图片」。投影单独占一层。
+
+点「导出文件」，在「所在画面 · 海岸」下选「画面 PSD」，即可只保存海岸、投影和摆件。
 
 ![调色并生成投影的工作台实录](https://jiangzhiliang-ai.github.io/LayerLab/showcase/light.gif?v=011)
 
@@ -43,9 +47,9 @@
 
 示例 PSD 包含从两张照片中提取的四个物件，以及两张预先保存的空场景底图。打开文件，可以分别移动两组摆件和花瓶。
 
-[![批量拆分后的两组图片，右侧列出六个图层](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.png?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b#batch)
+[![批量拆分后的两组图片，右侧列出六个图层](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.png?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=012#batch)
 
-[查看批量记录](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b#batch)　·　[下载原图和空场景底图](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch-inputs.zip)　·　[下载双图六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.psd?v=011)
+[查看批量记录](https://jiangzhiliang-ai.github.io/LayerLab/?v=012#batch)　·　[下载原图和空场景底图](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch-inputs.zip)　·　[下载双图六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.psd?v=011)
 
 ### 补全被遮挡的部分
 
@@ -76,7 +80,7 @@
 
 ## 安装与使用
 
-[在线演示](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b)无需安装。要处理自己的图片，请[下载源码 ZIP](https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip) 并解压，或克隆本仓库。源码包含工作台、精修服务代码和演示文件，不含模型、运行环境或个人项目。
+[在线演示](https://jiangzhiliang-ai.github.io/LayerLab/?v=012)无需安装。要处理自己的图片，请[下载源码 ZIP](https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip) 并解压，或克隆本仓库。源码包含工作台、精修服务代码和演示文件，不含模型、运行环境或个人项目。
 
 | 你想做什么 | 需要安装什么 |
 | --- | --- |
@@ -107,7 +111,12 @@ python setup_studio.py
 .\env\Scripts\python.exe serve.py --port 8188
 ```
 
-打开 [本机工作台](http://127.0.0.1:8188/)，选择「体验示例」，保留默认参数，点击「查看示例拆分结果」。这个六层示例使用预置结果。换成自己的图片、修改层数或执行实时拆分时才会运行模型。
+打开 [本机工作台](http://127.0.0.1:8188/)，在空白画布上选一种示例。
+
+- **把摆件拖到海边**　点左上角的画布名称，选「双图示例」，家居和海岸会同时出现。
+- **只看家居图层**　点「体验示例」，画布上只有家居图。
+
+两种方式都会选中家居图。保留默认参数，点「查看示例拆分结果」，即可使用预置的六个图层。换成自己的图片、修改层数或执行实时拆分时才会运行模型。
 
 <details>
 <summary>查看预置六层示例的操作</summary>
@@ -185,7 +194,7 @@ To update, run `git pull` from the repository root, then `python3 setup_studio.p
 
 The workbench uses a single infinite canvas. The five steps on the left switch tools without replacing the document. Use the canvas name in the header to switch, create, rename or copy canvases. Undo, redo, commands, theme and help remain in the header. Zoom controls and fit-to-view are at the lower right. The bottom-left toolbar provides selection, pan, flip, copy and delete.
 
-1. **导入图片** adds PNG, JPEG or WebP files to this canvas. You can also drop or paste images. **体验示例** starts with one room image. **双图示例** adds the room and a shoreline for moving objects between images.
+1. **导入图片** adds PNG, JPEG or WebP files to this canvas. You can also drop or paste images. **体验示例** starts with one room image. For the beach demo, click the canvas name at the top left and choose **双图示例**. Keep the default settings and click **查看示例拆分结果** to move the cat from the room to the beach.
 2. **拆分图层** opens the selected image's settings. Leave the description empty for automatic splitting, or describe what you want to separate. Press Enter or use the split button. The room example uses prepared results with a blank description, six layers and 512 px. Changing these settings or choosing the live split command runs inference.
 3. **编辑图层** lists objects across the canvas. Drag a row up or down to change the stacking order (top row is frontmost). Use ⌘/Ctrl-click to toggle individual rows or Shift-click to select a range. Drag any selected row to move the set in its existing stacking order. Escape cancels the drag. On touch screens, drag the dotted grip. Moving objects on the canvas preserves this order. Select a thumbnail, toggle its visibility, or choose **定位选中** to fit the selection. Click a layer count above a group for just its layers. The right panel previews the selection. Use its size and rotation fields for a single layer.
 4. **图层精修** keeps the infinite canvas visible. Click objects on different images to build separate selections, then extract them directly onto the canvas.
