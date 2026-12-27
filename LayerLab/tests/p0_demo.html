@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LayerLab · 图层移动对照</title>
+<style>
+*{box-sizing:border-box}body{margin:24px auto;background:#f5f5fb;color:#25223a;font:16px/1.55 system-ui;width:min(95%,1100px)}
+header{font-weight:700;color:#6741bd}button{border:1px solid #d7d3e8;border-radius:10px;padding:8px 16px;margin:4px 6px 4px 0;background:white;cursor:pointer;color:inherit;font:inherit}button[aria-pressed=true]{background:#6241ca;border-color:#6241ca;color:white}
+h1{font-size:clamp(23px,3vw,33px);margin:14px 0 0}p{color:#54526b;margin:6px 0 12px}
+main{display:flex;justify-content:center;gap:18px;margin:10px 0 16px}figure{margin:0;flex:1;min-width:0}figcaption{text-align:center;font-weight:600;margin:5px 0 9px}.stage{position:relative;overflow:hidden;border-radius:14px;cursor:grab;touch-action:none;background:#e7e5ef;width:100%;max-width:calc(62vh * var(--ratio));margin:auto;aspect-ratio:var(--ratio)}
+.stage:active{cursor:grabbing}.stage img{width:100%;position:absolute;inset:0;pointer-events:none}summary{cursor:pointer}small{color:#565572}
+</style>
+<header>LayerLab　/　图层移动对照</header>
+<nav><button id="air">热气球 · 分开相邻物件</button><button id="ball">篮球 · 去掉重复图层</button></nav>
+<h1></h1><p></p>
+<main><figure><figcaption></figcaption><div class="stage"></div></figure><figure><figcaption></figcaption><div class="stage"></div></figure></main>
+<div id="pick"></div>
+<button id="demo">演示移开</button><button id="bg">只看背景</button><button id="home">全部复位</button>
+<p id="comment"></p>
+<small>左图为旧任务结果，右图为新版工作台导出的图层。热气球用同一原图重新拆分，篮球用原始重复图层重新处理。拖动仅影响当前预览。</small>
+<script>
+const data=DATA_HERE
+const q=id=>document.getElementById(id),stages=[...document.querySelectorAll('.stage')],labels=[...document.querySelectorAll('figcaption')]
+let active=0,idx=0,drag=null,plate=false,offset=[0,0]
+function select(i){idx=i;plate=false;offset=[0,0];paint()}
+function paint(){
+ const target=active?[0,0]:[[0,1,1,-1,2][idx],idx]
+ stages.forEach((stage,k)=>{
+  Array.from(stage.children).forEach((img,j)=>{
+   img.hidden=plate&&j<stage.children.length-1
+   img.style.transform=j===target[k]?'translate('+offset[0]+'%,'+offset[1]+'%)':''
+  })
+ })
+ Array.from(q('pick').children).forEach((b,i)=>b.setAttribute('aria-pressed',idx===i&&!plate))
+ q('bg').setAttribute('aria-pressed',plate)
+}
+function show(c){
+ active=c
+ q('air').setAttribute('aria-pressed',!c);q('ball').setAttribute('aria-pressed',!!c)
+ document.querySelector('h1').textContent=c?'移开篮球，原位还会留下一个吗？':'移开粉色气球，旁边的彩色气球会跟着动吗？'
+ document.querySelector('p').textContent='选择物件，在任一张图上拖动，两边会同步移动对应的图层。'
+ q('comment').textContent=c?'旧图有两份几乎重合的篮球。新版保留一份，移开后可看见完整背景。':'左图展示粘连问题。上版已分开中间两只，新版又单独提取了右上方的气球。远处的小气球仍在背景里。'
+ stages.forEach((stage,k)=>{
+   stage.replaceChildren();stage.style.setProperty('--ratio',c?640/416:416/640)
+   labels[k].textContent=(k?'新版 · ':'旧版 · ')+data[c][k].length+' 层'
+   data[c][k].forEach((src,j)=>{const im=new Image();im.src=src;im.style.zIndex=10-j;stage.append(im)})
+ })
+ q('pick').replaceChildren()
+ ;(c?['篮球']:['左上','中间彩色','中间粉色','右上','右下']).forEach((name,j)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(j);q('pick').append(b)})
+ select(c?0:2);q('demo').click()
+}
+for(const stage of stages){
+ stage.onpointerdown=e=>{if(plate)return;stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...offset]}
+ stage.onpointermove=e=>{if(!drag)return;offset=[drag[2]+100*(e.clientX-drag[0])/stage.clientWidth,drag[3]+100*(e.clientY-drag[1])/stage.clientHeight];paint()}
+ stage.onlostpointercapture=()=>drag=null
+}
+q('demo').onclick=()=>{plate=false;offset=active?[36,-8]:[[25,4],[23,11],[-15,18],[-25,9],[-32,-8]][idx];paint()}
+q('home').onclick=()=>select(idx)
+q('bg').onclick=()=>{plate=!plate;paint()}
+q('air').onclick=()=>show(0);q('ball').onclick=()=>show(1);show(0)
+</script></html>

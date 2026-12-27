@@ -1,0 +1,21 @@
+.pane-handle{display:none}
+@media(min-width:761px){
+ #studio{--rail:var(--pane-steps,88px);--side:var(--pane-inspector,288px);grid-template-columns:var(--rail) minmax(0,1fr) auto}
+ #studio:has(.steps.closed) #steps,#studio:has(.inspector.closed) #inspector{visibility:hidden;width:0;padding:0;border:0;overflow:hidden}
+ #studio:has(#inspector[hidden]) .pane-handle.inspector{display:none}
+ #studio #steps{container-type:inline-size}
+ @container (min-width:126px){#steps button{flex-direction:row;justify-content:flex-start;padding-left:14px;gap:12px;font-size:14px;height:54px}}
+ .pane-handle{position:absolute;top:var(--bar);bottom:0;z-index:7;display:grid;place-items:center;width:12px;touch-action:none;user-select:none;cursor:col-resize;color:transparent;font:18px system-ui}
+ .pane-handle.steps{left:calc(var(--rail) - 6px)}
+ .pane-handle.inspector{right:calc(var(--side) - 6px)}
+ .pane-handle::before,.pane-handle::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--muted);border-radius:6px;opacity:.45;width:3px;height:34px}
+ .pane-handle:is(:hover,:focus-visible,.drag,.closed){color:var(--on-primary);outline:0}
+ .pane-handle:is(:hover,:focus-visible,.drag,.closed)::before{width:2px;height:100%;background:var(--blue);opacity:.9}
+ .pane-handle:is(:hover,:focus-visible,.drag,.closed)::after{width:24px;height:42px;background:var(--primary);opacity:1;z-index:-1}
+ .pane-handle.closed{width:23px;cursor:pointer}
+ .pane-handle.closed.steps{left:0}
+ .pane-handle.closed.inspector{right:0}
+ .pane-handle.closed::before{display:none}
+ .pane-handle.closed:not(:hover){height:44px;top:50%}
+ #studio:has(.drag) *{cursor:col-resize!important;user-select:none}
+}

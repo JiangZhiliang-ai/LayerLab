@@ -1,0 +1,9 @@
+pymatting
+numpy<2.5
+scipy
+pillow
+psd-tools
+torch==2.12.1
+torchvision==0.27.1
+transformers==5.27.1
+onnxruntime

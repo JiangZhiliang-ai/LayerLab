@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LayerLab · 房间拆图对照</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;margin:4vh auto;width:min(94%,1280px);color:#222237;background:#f8f8fc}
+header{font-weight:700;color:#6546b6}h1{font-size:clamp(24px,3vw,38px);margin:.35em 0}p{color:#56556b}section{display:grid;grid-template-columns:1fr 1fr;gap:18px}button{cursor:pointer;font:inherit;border:1px solid #d5d4e3;background:white;color:inherit;border-radius:10px;margin:3px 5px 3px 0;padding:.45em .85em}button[aria-pressed=true]{background:#5e3cb8;color:white;border-color:transparent}figure{margin:0}figcaption{font-weight:650;padding:14px 0 8px}
+#ref,#stack{width:100%;aspect-ratio:576/416;position:relative;border-radius:12px;background:#eeeef3;overflow:hidden;display:block}#ref{object-fit:contain}#stack{cursor:grab;touch-action:none}#stack:active{cursor:grabbing}#stack img{width:100%;position:absolute;inset:0;pointer-events:none}nav{margin-top:14px}small{color:#646278}
+@media(max-width:760px){section{grid-template-columns:1fr}button{font-size:14px}}
+</style>
+<header>LayerLab　/　智能协同拆图　·　自动层数</header>
+<h1>移开花瓶，看看它背后是什么</h1>
+<p>选一个物件，在右图任意位置拖动。点「只看背景」，比较桌面上留下了什么。</p>
+<nav id="pick"></nav>
+<section>
+<figure><figcaption id="label">原图</figcaption><img id="ref" alt="房间输入图"></figure>
+<figure><figcaption id="status">协同结果</figcaption><div id="stack"></div></figure>
+</section>
+<nav><button id="move">移开花瓶</button><button id="bg">只看背景</button><button id="reset">全部复位</button></nav>
+<p>Ming 漏掉了花瓶。工作台按 SAM 2 轮廓从原图补回，再用 LaMa 修补桌面。花瓶原位仍有浅暗痕。</p>
+<small>快速 8 步　·　原图 1200 × 896　·　输出 576 × 416　·　5 个前景和 1 个背景。此页仅预览图层，拖动不会修改工作台或 PSD。</small>
+<script>
+const q=id=>document.getElementById(id), names=['猫摆件','书','花瓶和花','台灯','装饰画'], layers=IMAGESHERE
+const orig='SOURCEHERE', raw='RAWHERE', stack=q('stack'), pos=names.map(()=>[0,0])
+let active=2,drag=null
+layers.forEach((src,i)=>{let img=new Image();img.src=src;img.style.zIndex=6-i;img.alt=names[i]||'背景';stack.append(img)})
+names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);q('pick').append(b)})
+function select(i){
+ active=i
+ const plate=i===-1
+ q('label').textContent=plate?'修补前 · Ming 背景':'原图'
+ q('ref').src=plate?raw:orig
+ q('status').textContent=plate?'修补后 · LaMa 背景':'协同结果 · 拖动'+names[i]
+ q('bg').setAttribute('aria-pressed',plate)
+ names.forEach((_,j)=>{q('pick').children[j].setAttribute('aria-pressed',i===j);stack.children[j].hidden=plate})
+ draw()
+}
+function draw(){pos.forEach(([x,y],i)=>stack.children[i].style.transform='translate('+x+'%,'+y+'%)')}
+stack.onpointerdown=e=>{if(active<0)return;stack.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...pos[active]]}
+stack.onpointermove=e=>{if(!drag||active<0)return;pos[active]=[drag[2]+100*(e.clientX-drag[0])/stack.clientWidth,drag[3]+100*(e.clientY-drag[1])/stack.clientHeight];draw()}
+stack.onlostpointercapture=()=>drag=null
+q('bg').onclick=()=>select(active===-1?2:-1)
+q('reset').onclick=()=>{pos.forEach(p=>p.fill(0));select(2)}
+q('move').onclick=()=>{pos[2]=[-20,0];select(2)}
+q('move').click()
+</script></html>

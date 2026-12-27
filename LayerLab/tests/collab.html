@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LayerLab · 协同拆图实测</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f6fa;color:#242536;margin:32px auto 72px;width:min(94%,1350px);font:16px/1.6 system-ui}header{color:#5f3cc2;font-weight:700}h1{font-size:clamp(24px,3vw,38px);margin:10px 0 0}p,small{color:#55586c}nav{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}button{font:inherit;cursor:pointer;border:1px solid #ddddea;padding:8px 14px;border-radius:8px;background:white;color:inherit}button.on{color:white;background:#6041c8;border-color:#6041c8}#mode button.on{color:#5538bb;background:#eeeaff;border-color:#beb0f0}main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}figure{margin:0;min-width:0}figcaption{font-weight:670;margin-bottom:8px}img{width:100%;border-radius:12px;display:block;background:repeating-conic-gradient(#dadbe1 0 25%,#f1f1f4 0 50%) 0/18px 18px;cursor:zoom-in}aside{margin:16px 0 28px;padding:16px;background:white;border-left:4px solid #6443d3;border-radius:6px}table{width:100%;border-collapse:collapse;background:white;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 15px;border-bottom:1px solid #e4e4ec}th:first-child{text-align:left}td:nth-child(3){color:#5b3fc1;font-weight:700}dialog{width:min(92vw,80vh);padding:10px;border:0;border-radius:14px}dialog::backdrop{background:#15152baa}dialog img{cursor:zoom-out}h2{font-size:22px;margin:28px 0 10px}a{color:#5739b7}@media(max-width:740px){main{grid-template-columns:1fr}th,td{padding:6px 4px;font-size:13px}button{font-size:14px;padding:6px 10px}}
+</style>
+<body><header>LayerLab　/　智能协同拆图</header><h1>拆完之后，物体能独立使用吗？</h1>
+<p>先看第 1 张灯柱的缺口，再切到第 5 张「只看背景」找画框残影。点图可放大。</p>
+<nav id="cases"></nav><nav id="mode"></nav><main></main><aside></aside>
+<h2>六张图的平均结果</h2><table><thead><tr><th>指标</th><th>Ming 自动</th><th>智能协同</th><th>Ming 已知框和顺序</th></tr></thead><tbody>TABLEHERE</tbody></table>
+<p>IoU 是预测轮廓和真实轮廓的重合度，满分 100%。遮挡 IoU 只统计被前景挡住的区域。MAE 是 RGB 平均绝对误差，范围 0–255，越小越好。六张图等权，前两层按与真实轮廓更匹配的顺序计分。</p>
+<h2>两个容易被忽略的失败</h2>
+<main><figure><figcaption>第 6 张 · 初版错选树冠</figcaption><img src="FIRSTHERE"></figure><figure><figcaption>第 6 张 · 合并部件后提取花瓶</figcaption><img id="vase"></figure><figure><figcaption>第 5 张 · 旧背景经 LaMa 修补</figcaption><img src="FIXHERE"></figure></main>
+<p>第 6 张中，初版把花朵和瓶身识别成两个部件。复核相邻区域后重新拆图，恢复了花瓶图层。第 5 张单独重放旧版背景的修补测试，画框轮廓消失，原位置的海岸仍偏模糊。这次重放不计入上表。</p>
+<h2>使用条件</h2>
+<p>主对照采用上一批 6 张 512 × 512 合成图，指定 3 层、快速 8 步、种子 42。协同模式只接收输入图和运行参数。SAM 2 和 CLIP 自动定位物体，Depth Anything V2 辅助排序，Ming 分层，检测到背景重复时才尝试 LaMa。已知框组额外使用真实可见区域的外接框及正确前后关系。原版对照沿用上轮未清理输出。</p>
+<p>本批样图用于调整筛选规则，其中第 6 张重跑后计入最终结果。样本重复使用同一批素材，无法代表陌生场景、透明材质或多个物体连续遮挡。自动层数另在房间样图测试，未计入本表。</p>
+<dialog><img alt="放大查看"></dialog>
+<script>
+const rows=DATAHERE
+let i=0,j=0
+const el=q=>document.querySelector(q)
+function buttons(id,names,selected,fn){let n=el(id);n.replaceChildren();names.forEach((t,k)=>{let b=document.createElement('button');b.textContent=t;b.className=selected===k?'on':'';b.onclick=()=>{fn(k);show()};n.append(b)})}
+function show(){
+ buttons('#cases',rows.map((r,n)=>(n+1)+' · '+r[0]),i,k=>i=k)
+ buttons('#mode',['移开前景','单看后物','只看背景','对照原图'],j,k=>j=k)
+ let [name,images,stats,old,original]=rows[i],v=j===3?[original,images[0][0],images[0][2]]:images[j]
+ let labels=j===3?['输入照片','移开前景 · 真实参考','移开前景 · 协同']:['真实参考','Ming 自动','智能协同']
+ el('main').replaceChildren()
+ v.forEach((src,n)=>{let f=document.createElement('figure'),caption=document.createElement('figcaption'),p=document.createElement('img');caption.textContent=labels[n];p.src=src;p.alt=labels[n];f.append(caption,p);el('main').append(f)})
+ el('aside').textContent='遮挡轮廓重合度　'+old.toFixed(2)+'% → '+stats.hidden.toFixed(2)+'%　｜　'+stats.qa
+}
+el('#vase').src=rows[5][1][1][2]
+document.onclick=e=>{if(e.target.tagName!=='IMG')return;const d=el('dialog');if(d.open)d.close();else{el('dialog img').src=e.target.src;d.showModal()}}
+show()
+</script></body></html>

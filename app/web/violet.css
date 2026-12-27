@@ -1,0 +1,36 @@
+/* Shared workspace accents, including tools that create their own dialogs. */
+:root[data-theme]{accent-color:var(--blue)}
+:root[data-theme] dialog,body dialog:is(#lr,#motion,.material-version){
+ background:var(--chrome);color:var(--ink);border:1px solid var(--line);
+ box-shadow:0 18px 70px #100b3942,0 4px 24px #744de521;
+}
+:root[data-theme] dialog::backdrop{background:#100b365e;backdrop-filter:blur(4px)}
+body #lr button,body #motion :is(button,select),body .material-version button{
+ background:var(--surface);color:var(--ink);border-color:var(--line)
+}
+body #lr :is(button.active,button:hover),#inspector #refine .active,#stage .rel-journal .recoverable:is(:hover,:focus-visible){
+ background:var(--selected);color:var(--accent-ink);border-color:var(--blue);outline-color:var(--blue)
+}
+#studio #empty #choose,#studio #inspector .cta:not(:disabled),#studio #inspector #command.composing #enter,
+#studio #inspector #split-info #split-cooperate:not([hidden]),#studio #refine .cta:not(:disabled),
+body #lr button.call,body #motion button:last-child,body .material-version button[type=button],
+body dialog button.primary,#photos #photos-hide,#photos #photos-run,#photos #photos-method button.primary,
+#patch-layer button[aria-pressed=true],#patch-layer #patch-save{
+ background:var(--action);color:var(--on-primary);border-color:transparent;
+ box-shadow:inset 0 1px 0 #ffffff36,0 3px 12px #744de522
+}
+#stage .rel-journal :is(p,li div,time,small),body .material-version :is(p,div),body #lr #lrside p{color:var(--muted)}
+#stage .rel-journal li:before{background:var(--blue);box-shadow:0 0 0 3px var(--selected)}
+#stage .rel-view .rel-history[aria-expanded=true]{background:var(--selected);color:var(--accent-ink);border-color:var(--blue)}
+body #lr #lrview,body #motion canvas{background:var(--well)}
+body #lr #lrchoices canvas{background:var(--surface)}
+body #lr #lrchoices .active{box-shadow:0 0 0 1px var(--blue)}
+body #motion input{accent-color:var(--blue)}
+body #motion output{color:var(--accent-ink)}
+body #r-preview,body #mask-canvas,body .material-version canvas{
+ background:repeating-conic-gradient(var(--checker-a) 0 25%,var(--checker-b) 0 50%) 0 0/18px 18px
+}
+#studio #empty{background:var(--chrome);border:1px solid var(--line);box-shadow:0 14px 42px #3414701c}
+#studio .menu{background:var(--chrome);border-color:var(--line)}
+#studio .layer-insertion,body .layer-insertion{background:var(--blue)}
+body .layer-ghost{background:var(--chrome);color:var(--accent-ink);border-color:var(--blue)}

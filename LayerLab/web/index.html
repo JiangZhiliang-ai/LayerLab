@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LayerLab · 分层工作台</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20viewBox%3D%220%200%2024%2024%22%20aria-hidden%3D%22true%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22violet%22%20x2%3D%22.85%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b39aff%22/%3E%3Cstop%20offset%3D%22.47%22%20stop-color%3D%22%238a62fc%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236737e5%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%227%22%20fill%3D%22url%28%23violet%29%22%20stroke%3D%22none%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20transform%3D%22translate%284.2%204.2%29%20scale%28.65%29%22%20d%3D%22M2%207%2012%202l10%205-10%205Z%20M2%2012l10%205%2010-5%20M2%2017l10%205%2010-5%22/%3E%0A%20%20%20%20%20%20%20%20%20%20%3C/svg%3E"><link rel="stylesheet" href="style.css?v=violet1"><script src="main.js?v=violet1" defer></script></head>
+<body>
+<header>
+ <div class="brand"><svg style="filter:drop-shadow(0 4px 8px #8055fa42)" xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true">
+            <defs><linearGradient id="violet" x2=".85" y2="1"><stop stop-color="#b39aff"/><stop offset=".47" stop-color="#8a62fc"/><stop offset="1" stop-color="#6737e5"/></linearGradient></defs>
+            <rect width="24" height="24" rx="7" fill="url(#violet)" stroke="none"/>
+            <path transform="translate(4.2 4.2) scale(.65)" d="M2 7 12 2l10 5-10 5Z M2 12l10 5 10-5 M2 17l10 5 10-5"/>
+          </svg>LayerLab</div>
+ <span class="divider"></span><b id="title"></b><span class="grow"></span>
+ <button id="lab-theme" aria-label="切换主题"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path/></svg></button>
+ <button id="examples">房间示例</button><button id="history">历史原图</button>
+ <button id="library">素材库</button>
+ <button id="upload" class="border"><i data-icon="plus"></i>导入图片</button><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+ <button id="export" class="primary"><i data-icon="down"></i>导出 PSD</button>
+</header>
+<main>
+<nav id="tools">
+ <button id="scan" title="自动识别并批量提取"><i data-icon="scan"></i>自动识别</button>
+ <button data-mode="move"><i data-icon="move"></i>移动</button>
+ <button data-mode="pick"><i data-icon="pick"></i>点选</button>
+ <button data-mode="box"><i data-icon="box"></i>框选</button>
+ <button data-mode="minus"><i data-icon="minus"></i>排除</button>
+ <hr><button data-mode="touch"><i data-icon="touch"></i>修补</button>
+</nav>
+<section>
+ <div class="bar">
+ <button id="undo" title="撤销 ⌘Z" aria-label="撤销"><i data-icon="undo"></i></button><button id="redo" title="重做 ⇧⌘Z" aria-label="重做"><i data-icon="redo"></i></button>
+ <span class="divider"></span><span class="muted" id="size"></span><span class="grow"></span>
+ <button id="restart" hidden title="从原始照片开始，当前分层可撤销恢复">从原图重拆</button><div id="switch"><button id="showOriginal">原图</button><button id="showResult">合成</button></div>
+ </div>
+ <div id="stage"><div id="center"><canvas id="board"></canvas></div></div>
+ <div class="foot"><span id="status" role="status"></span><span class="grow"></span><button id="zoomOut" aria-label="缩小">−</button><button id="fit" title="适应画布">适应</button><button id="zoomIn" aria-label="放大">＋</button></div>
+</section>
+<aside>
+ <div class="block">
+  <div class="row"><h2 id="previewTitle">素材预览</h2><span class="grow"></span>
+   <div class="row" id="swatches"><button class="grid" data-color="grid" aria-label="透明网格"></button><button data-color="dark" aria-label="深底"></button><button data-color="white" aria-label="浅底"></button></div>
+  </div>
+  <button id="localRepair" type="button" class="wide border">底图局部精修 · 保护与重补</button>
+  <div id="preview" class="grid"><img alt="选中素材" id="thumb"></div>
+  <div class="row meta"><span id="dims"></span><span class="grow"></span><span id="method"></span></div>
+  <div id="edit" class="row"><input type="text" maxlength="45" aria-label="图层名称" id="name"><button id="savePNG" class="border"><i data-icon="down"></i>单层 PNG</button></div>
+  <div id="parts" hidden><div class="row"><button class="border" id="visible">原图侧 PNG</button><button class="border" id="inferred">遮挡补全 PNG</button></div></div>
+  <div id="lighting" hidden>
+    <div class="row"><button id="light" class="wide">光影融合</button><button class="border" id="tune" aria-label="光影参数" title="光影参数">调节</button></div>
+    <div id="settings" hidden>
+     <label>环境调色 <input type="range" min="0" max="100" id="amount" value="65"><span id="amountVal">65%</span></label>
+     <label>投影浓度 <input type="range" min="0" max="100" id="opacity" value="55"><span id="opacityVal">55%</span></label>
+     <div class="row"><label>投影方向 <select id="direction"><option value="auto">自动</option><option value="left">向左</option><option value="right">向右</option></select></label>
+     <span class="grow"></span><button id="unlight">还原</button></div>
+     <small>拖动后自动重算。PSD 中投影单独成层。</small>
+    </div>
+  </div>
+  <button id="collect" class="border wide" hidden>存入素材库</button>
+  <label id="engineRow" hidden>背景补绘 <select id="engine" aria-label="背景补绘模型"><option value="lama">常规 · 默认</option><option value="multi">四向融合 · 较慢</option><option value="structure">直边延续 · 桌沿等</option></select></label>
+    <div id="selection" hidden>
+    <div class="row"><button id="reset">清除选区</button><span class="grow"></span><button id="next" class="border">换个选区</button></div>
+    <button type="button" class="border wide" id="fine">毛发与半透明边缘精修</button>
+    <label title="长边 380–3072、短边大于 224 像素的补绘区适用，最多追加四次推理"><input type="checkbox" id="texture"> 大面积纹理增强</label>
+    <label>修补外扩 <input type="range" min="0" max="36" value="10" id="margin"><span id="marginVal">10 px</span></label>
+    <button id="commit" class="primary wide">提为独立图层并补背景</button>
+  </div>
+  <label id="brushSettings" hidden>画笔半径 <input type="range" min="3" max="90" value="18" id="brush"><span id="brushVal">18 px</span></label>
+ </div>
+ <div class="block">
+  <div class="row"><h2>图层 <span id="count"></span></h2><span class="grow"></span><button id="only">单独查看</button></div>
+  <div id="layers"></div>
+  <div class="row" id="order"><button id="raise">上移</button><button id="lower">下移</button><span class="grow"></span><button id="home">归位</button></div>
+ </div>
+ <div class="block" id="guide"><b id="tipTitle">使用提示</b><p id="tip"></p><button id="flat" class="border wide">保存当前合成 PNG</button></div>
+</aside></main>
+<dialog id="scanner">
+ <div class="row"><h2>自动识别</h2><span class="grow"></span><button id="cancelScan">取消</button></div>
+ <div class="row" id="scope"><button id="fromSource">原图重拆</button><button id="fromBase">仅拆当前底图</button></div>
+ <p id="scanNote"></p>
+ <div id="choices"></div>
+ <div class="row" id="actions"><button id="clearScan">清空选择</button><span class="grow"></span><button class="primary" id="split">提取并补背景</button></div>
+</dialog>
+<dialog id="shelf">
+ <div class="row"><h2>本机素材库</h2><span class="grow"></span><button id="dismiss">关闭</button></div>
+ <p>点一件素材，新建一个可拖动的图层。仅在此浏览器保存索引，重要素材请另存 PNG。</p>
+ <div id="items"></div>
+ <div class="row"><label>放入尺寸 <select id="ratio"><option value="1">原始大小</option><option value=".75">75%</option><option value=".5">50%</option><option value=".25">25%</option></select></label></div>
+ <p class="muted">超出画布时会等比缩小。移出素材库不会影响已放入画布的图层。</p>
+</dialog>
+<dialog id="records"><div class="row"><h2>从历史原图重新提取</h2><span class="grow"></span><button id="close">关闭</button></div><p>选择记录后会读取原始照片。已有图层只用于检查透明度，原画布保持不变。</p><div id="list"></div></dialog>
+<div id="busy" hidden><div><span></span><b id="progress"></b></div></div>
+</body></html>

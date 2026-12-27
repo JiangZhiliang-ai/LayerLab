@@ -1,0 +1,989 @@
+/* =========================================================================
+   LayerLab — Prism Obsidian (Dark) & Ceramic Optical Lab (Light)
+   Loaded after legacy stylesheets to unify tokens, layout rhythm, and AIGC
+   optical precision without altering canvas geometry or JS selectors.
+   ========================================================================= */
+
+:root[data-theme="dark"] {
+  --paper: #08090d;
+  --chrome: #0e1016;
+  --well: #141720;
+  --surface: #141720;
+  --surface-hover: #1b1f2b;
+  --dock: rgba(14, 16, 22, 0.82);
+  --glass: rgba(14, 16, 22, 0.82);
+  --ink: #f4f6fb;
+  --muted: #98a2b7;
+  --disabled: #556075;
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.145);
+  --hover: rgba(255, 255, 255, 0.06);
+  --soft: rgba(255, 255, 255, 0.045);
+
+  /* 3-tier restrained semantic accents */
+  --blue: #22d3ee;            /* AI detection / active selection */
+  --accent-ink: #67e8f9;
+  --selected: rgba(34, 211, 238, 0.11);
+  --accent-tint: rgba(34, 211, 238, 0.11);
+  --selection: rgba(34, 211, 238, 0.22);
+  --prism-violet: #8b5cf6;    /* Inpaint / cross-image lineage */
+  --prism-violet-soft: rgba(139, 92, 246, 0.14);
+  --prism-violet-line: rgba(139, 92, 246, 0.42);
+  --prism-border: rgba(34, 211, 238, 0.44);
+
+  /* High-contrast neutral primary CTA */
+  --primary: #f4f6fb;
+  --primary-hover: #ffffff;
+  --on-primary: #090b10;
+  --action: #f4f6fb;
+  --prism-cta: linear-gradient(110deg, #22d3ee 0%, #8b5cf6 100%);
+  --prism-cta-ink: #07090f;
+
+  /* Color-neutral darkroom canvas tokens read by board.js */
+  --canvas-dot: rgba(255, 255, 255, 0.135);
+  --canvas-grid: rgba(255, 255, 255, 0.048);
+  --canvas-frame: rgba(255, 255, 255, 0.025);
+  --canvas-frame-line: rgba(255, 255, 255, 0.2);
+  --canvas-label: #909ab0;
+  --canvas-empty: #151822;
+  --canvas-handle: #0e1016;
+  --canvas-accent: #22d3ee;
+  --canvas-tag: #0891b2;
+
+  --checker-a: #1a1e28;
+  --checker-b: #11141c;
+  --danger: #fb7185;
+  --sky:
+    radial-gradient(circle, var(--canvas-dot) 0.9px, transparent 1px),
+    linear-gradient(to right, var(--canvas-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--canvas-grid) 1px, transparent 1px),
+    #08090d;
+  --panel-shadow: 0 18px 54px rgba(0, 0, 0, 0.56);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --paper: #eef0f4;
+  --chrome: #fbfcfd;
+  --well: #f1f3f7;
+  --surface: #ffffff;
+  --surface-hover: #e9edf3;
+  --dock: rgba(255, 255, 255, 0.88);
+  --glass: rgba(255, 255, 255, 0.88);
+  --ink: #0f172a;
+  --muted: #526075;
+  --disabled: #94a3b8;
+  --line: rgba(15, 23, 42, 0.09);
+  --line-strong: rgba(15, 23, 42, 0.15);
+  --hover: rgba(15, 23, 42, 0.045);
+  --soft: rgba(15, 23, 42, 0.035);
+
+  --blue: #0284c7;
+  --accent-ink: #0369a1;
+  --selected: rgba(2, 132, 199, 0.1);
+  --accent-tint: rgba(2, 132, 199, 0.1);
+  --selection: rgba(2, 132, 199, 0.18);
+  --prism-violet: #6d28d9;
+  --prism-violet-soft: rgba(109, 40, 217, 0.08);
+  --prism-violet-line: rgba(109, 40, 217, 0.28);
+  --prism-border: rgba(2, 132, 199, 0.42);
+
+  --primary: #0f172a;
+  --primary-hover: #1e293b;
+  --on-primary: #ffffff;
+  --action: #0f172a;
+  --prism-cta: linear-gradient(110deg, #0284c7 0%, #6d28d9 100%);
+  --prism-cta-ink: #ffffff;
+
+  --canvas-dot: rgba(15, 23, 42, 0.11);
+  --canvas-grid: rgba(15, 23, 42, 0.04);
+  --canvas-frame: rgba(255, 255, 255, 0.65);
+  --canvas-frame-line: rgba(15, 23, 42, 0.2);
+  --canvas-label: #475569;
+  --canvas-empty: #e2e6ee;
+  --canvas-handle: #ffffff;
+  --canvas-accent: #0284c7;
+  --canvas-tag: #0284c7;
+
+  --checker-a: #e2e6ee;
+  --checker-b: #f8fafc;
+  --danger: #e11d48;
+  --sky:
+    radial-gradient(circle, var(--canvas-dot) 0.9px, transparent 1px),
+    linear-gradient(to right, var(--canvas-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--canvas-grid) 1px, transparent 1px),
+    #eef0f4;
+  --panel-shadow: 0 14px 40px rgba(15, 23, 42, 0.14);
+  color-scheme: light;
+}
+
+/* Global typography and crisp icon stroke discipline */
+:root[data-theme] {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Studio, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  accent-color: var(--blue);
+}
+
+#studio {
+  background: var(--paper);
+  color: var(--ink);
+}
+#studio:before,
+#ambience {
+  display: none !important;
+}
+
+/* Crisp uniform 1.6px SVG strokes across chrome */
+#studio :is(#bar, #steps, #dock, #zoom-tools, #inspector) svg {
+  stroke-width: 1.6;
+}
+#studio #bar .mark svg,
+#studio #bar svg.mark {
+  stroke-width: 1.5;
+}
+
+/* =========================================================================
+   1. TOP BAR — 48px precision header
+   ========================================================================= */
+#studio #bar {
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+#studio #bar .mark {
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 7px;
+  background: linear-gradient(155deg, #1a1f2e, #090b10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  fill: none;
+  stroke: none;
+}
+:root[data-theme="light"] #studio #bar .mark {
+  background: linear-gradient(155deg, #ffffff, #e9edf4);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+#studio #bar .brand {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+#studio #bar .brand-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  margin-left: -2px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+  background: var(--selected);
+  border: 1px solid var(--prism-border);
+}
+
+#studio #bar .bar-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--line-strong);
+  margin: 0 4px;
+}
+
+#studio #canvas-button {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--well);
+  border: 1px solid var(--line);
+}
+#studio #canvas-button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+
+/* Segmented mode switch */
+#studio #modes {
+  background: var(--well);
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 9px;
+  gap: 2px;
+}
+#studio #bar #modes button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  gap: 6px;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+#studio #bar #modes svg {
+  width: 14px;
+  height: 14px;
+}
+#studio #bar #modes button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+#studio #bar #modes:has([aria-checked="false"]) #free,
+#studio #bar #modes #relations-toggle[aria-checked="true"] {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+:root[data-theme="light"] #studio #bar #modes:has([aria-checked="false"]) #free,
+:root[data-theme="light"] #studio #bar #modes #relations-toggle[aria-checked="true"] {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+#studio #bar #modes:has([aria-checked="false"]) #free svg,
+#studio #bar #modes #relations-toggle[aria-checked="true"] svg {
+  color: var(--blue);
+}
+
+/* Restored top-bar Command trigger (⌘K) */
+#studio #bar #commands {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+  background: var(--well);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+#studio #bar #commands:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+#studio #bar #commands svg {
+  width: 13px;
+  height: 13px;
+  color: var(--blue);
+}
+
+#studio #bar button.icon,
+#studio #bar #theme {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+#studio #bar button.icon:hover,
+#studio #bar #theme:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+#studio #bar #theme {
+  color: var(--accent-ink);
+}
+#studio #bar #theme svg {
+  width: 16px;
+  height: 16px;
+}
+
+#studio #bar #new-canvas {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  background: var(--well);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+#studio #bar #new-canvas:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+
+/* Primary Export CTA: clean high-contrast titanium white / obsidian */
+#studio #bar #top-export {
+  height: 30px;
+  padding: 0 13px;
+  margin-left: 2px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+#studio #bar #top-export:hover:not(:disabled) {
+  background: var(--primary-hover);
+  filter: none;
+}
+
+/* Batch tasks pill */
+#studio:has(#zoom-button[aria-expanded="true"]) #bar #split-tasks {
+  /* The fixed task chip otherwise intercepts clicks on the open zoom menu. */
+  visibility: hidden;
+}
+#studio #bar #split-tasks {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  background: var(--selected);
+  color: var(--accent-ink);
+  border: 1px solid var(--prism-border);
+  box-shadow: none;
+}
+
+/* =========================================================================
+   2. LEFT TOOL RAIL — Sleek 64px optical rail with cyan/violet edge bar
+   ========================================================================= */
+#studio #steps {
+  background: var(--chrome);
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+#studio #steps button {
+  position: relative;
+  border-radius: 9px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+#studio #steps button svg {
+  width: 19px;
+  height: 19px;
+  color: var(--muted) !important;
+}
+#studio #steps button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+#studio #steps button:hover svg {
+  color: var(--ink) !important;
+}
+#studio #steps button.current {
+  background: var(--selected);
+  color: var(--ink);
+  border-color: var(--prism-border);
+  box-shadow: none;
+}
+#studio #steps button.current svg {
+  color: var(--blue) !important;
+}
+#studio #steps button.current::before {
+  content: "";
+  display: block;
+  position: absolute;
+  left: -8px;
+  top: 10px;
+  bottom: 10px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--blue), var(--prism-violet));
+  box-shadow: 0 0 10px var(--blue);
+}
+#studio #steps .utilities button {
+  font-size: 10px;
+  color: var(--disabled);
+}
+#studio #steps .utilities button:hover {
+  color: var(--ink);
+}
+
+/* =========================================================================
+   3. CENTER STAGE — Color-accurate neutral canvas + crisp glass HUDs
+   ========================================================================= */
+:root[data-theme] #studio #stage {
+  background-color: var(--paper);
+  background-image: var(--sky);
+  background-size: 24px 24px, 120px 120px, 120px 120px, auto;
+  background-position: 0 0, 0 0, 0 0, 0 0;
+}
+
+#studio #stage-info #scenes {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-strong);
+}
+#studio #stage-info #scenes svg {
+  width: 14px;
+  height: 14px;
+  color: var(--blue);
+}
+#studio #stage-info #scenes:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+#studio #zoom-tools {
+  height: 30px;
+  padding: 2px 4px;
+  border-radius: 7px;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-strong);
+  box-shadow: none;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+#studio #zoom-tools button {
+  height: 24px;
+  min-width: 24px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+#studio #zoom-tools button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+#studio #zoom-tools #zoom {
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+/* Floating bottom dock */
+#studio #stage #dock {
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  box-shadow: var(--panel-shadow);
+  padding: 5px;
+  gap: 3px;
+}
+#studio #dock button {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+#studio #dock button svg {
+  width: 15px;
+  height: 15px;
+}
+#studio #dock button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink);
+}
+#studio #dock button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--blue);
+  border-color: var(--prism-border);
+  box-shadow: none;
+}
+#studio #dock #trace {
+  width: auto;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  gap: 6px;
+}
+#studio #dock #trace:hover:not(:disabled) {
+  color: var(--accent-ink);
+  background: var(--selected);
+}
+#studio #dock i {
+  height: 18px;
+  background: var(--line-strong);
+  margin: 0 3px;
+}
+
+/* Floating artboard layer-count pills (readable over bright & dark photos) */
+#studio #stage #layer-badges button {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 2px 8px;
+  gap: 7px;
+  height: 24px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+}
+#studio #stage #layer-badges button:hover,
+#studio #stage #layer-badges button[aria-expanded="true"] {
+  background: var(--surface-hover);
+  border-color: var(--prism-border);
+}
+#studio #stage #layer-badges svg {
+  width: 13px;
+  height: 13px;
+  color: var(--blue);
+}
+#studio #stage #layer-badges strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+#studio #stage #layer-badges span,
+#studio #stage #layer-badges small {
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+}
+
+/* Status toast pill */
+#studio #stage #message {
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 11.5px;
+  border-radius: 7px;
+  box-shadow: var(--panel-shadow);
+}
+
+/* Fix ugly floating gray pane-resize bars — reveal only on hover/drag/closed */
+@media (min-width: 761px) {
+  :root {
+    --bar: 48px;
+    --rail: 64px;
+    --side: 276px;
+  }
+  #studio {
+    --rail: var(--pane-steps, 64px);
+    --side: var(--pane-inspector, 276px);
+  }
+  #studio #bar {
+    padding: 0 14px;
+  }
+  #studio #steps {
+    padding: 12px 7px;
+    gap: 6px;
+  }
+  #studio #steps button {
+    height: 54px;
+    padding: 6px 2px;
+    gap: 5px;
+  }
+  #studio #stage #stage-info {
+    top: 10px;
+    left: 12px;
+  }
+  #studio #zoom-tools {
+    top: 10px;
+    right: 12px;
+  }
+  #studio #dock {
+    height: 44px;
+    bottom: 16px;
+  }
+  .pane-handle::before,
+  .pane-handle::after {
+    opacity: 0 !important;
+    transition: opacity 0.16s ease, background 0.16s ease;
+  }
+  .pane-handle:is(:hover, :focus-visible, .drag, .closed)::before {
+    opacity: 0.9 !important;
+    background: var(--blue);
+    width: 2px;
+  }
+  .pane-handle:is(:hover, :focus-visible, .drag, .closed)::after {
+    opacity: 1 !important;
+    background: var(--surface-hover);
+    border: 1px solid var(--prism-border);
+    color: var(--blue);
+    border-radius: 6px;
+  }
+  .pane-handle.closed::after {
+    opacity: 0.85 !important;
+  }
+  #studio #inspector[data-mode="edit"] header {
+    height: 44px;
+    padding: 0 12px 0 14px;
+  }
+  #studio #inspector[data-mode="edit"] #selection-actions {
+    padding: 12px 14px;
+  }
+}
+
+/* =========================================================================
+   4. RIGHT INSPECTOR — Dense structured precision panel
+   ========================================================================= */
+#studio #inspector[data-mode] {
+  background: var(--chrome);
+  border-left: 1px solid var(--line);
+  box-shadow: none;
+}
+#studio #layer-panel header {
+  border-bottom: 1px solid var(--line);
+}
+#studio #layer-panel header h2 {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+#studio #inspector #total {
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+  background: var(--well);
+  border: 1px solid var(--line);
+  padding: 0 6px;
+  border-radius: 4px;
+}
+#studio #layer-panel header button {
+  color: var(--muted);
+  border-radius: 6px;
+}
+#studio #layer-panel header button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+#studio #layer-search {
+  background: var(--well);
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  font-size: 12px;
+  padding: 7px 9px;
+}
+#studio #layer-search:focus {
+  border-color: var(--blue);
+  outline: none;
+}
+
+#studio .scene-group {
+  height: 36px;
+  padding: 0 4px;
+}
+#studio .scene-group strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+#studio .scene-group small {
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+}
+#studio .scene-group svg {
+  width: 14px;
+  height: 14px;
+  color: var(--blue);
+}
+
+#studio #layers {
+  padding: 4px 8px 10px;
+}
+#studio #layers .object-row {
+  height: 44px;
+  border-radius: 7px;
+  margin-bottom: 2px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  font-size: 12px;
+}
+#studio #layers .object-row:hover {
+  background: var(--hover);
+}
+#studio #layers .object-row.chosen {
+  background: var(--selected);
+  border-color: var(--prism-border);
+  box-shadow: none;
+  color: var(--ink);
+}
+#studio #layers .object-row.chosen button:first-child {
+  color: var(--ink);
+}
+#studio #layers .object-row canvas {
+  width: 42px;
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%) 0 0 / 10px 10px;
+}
+#studio #layers .object-row button:last-child {
+  color: var(--muted);
+}
+#studio #layers .object-row.chosen button:last-child {
+  color: var(--blue);
+}
+
+/* Transform properties */
+#studio #layer-transform label {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+}
+#studio #layer-transform label:focus-within {
+  border-color: var(--blue);
+}
+#studio #layer-transform label input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  height: 28px;
+}
+#studio #preview,
+#preview-dialog #large-preview {
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%) 0 0 / 14px 14px;
+}
+#studio #inspector #layer-transform .quick-bottom button,
+#studio #inspector #layer-copy-action button {
+  height: 32px;
+  border-radius: 7px;
+  font-size: 12px;
+  background: var(--well);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+#studio #inspector #layer-transform .quick-bottom button:hover,
+#studio #inspector #layer-copy-action button:hover {
+  background: var(--surface-hover);
+  border-color: var(--blue);
+  box-shadow: none;
+}
+#studio #inspector #layer-copy-action #selection-png {
+  background: var(--selected);
+  color: var(--accent-ink);
+  border-color: var(--prism-border);
+}
+
+/* Footer tip */
+#studio #inspector footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+/* =========================================================================
+   5. AI PRIMARY ACTIONS, SPLIT & REFINE PANELS
+   ========================================================================= */
+#studio #empty #choose,
+#studio #inspector #split-info #split-cooperate:not([hidden]),
+#studio #refine .cta:not(:disabled),
+#studio #inspector #command.composing #enter,
+#photos #photos-run,
+#photos #photos-method button.primary,
+#patch-layer #patch-save {
+  background: var(--prism-cta) !important;
+  color: var(--prism-cta-ink) !important;
+  border: 0 !important;
+  font-weight: 650;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(34, 211, 238, 0.22) !important;
+}
+#studio #empty #choose:hover,
+#studio #inspector #split-info #split-cooperate:not([hidden]):hover,
+#studio #refine .cta:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+#studio #inspector .cta:not(:disabled) {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+#studio #inspector #split-info #split-multi,
+#studio #inspector #refine button:not(.cta):not(.active),
+#studio #scene-export {
+  margin-top: 18px;
+  padding: 14px 0 2px;
+  border-top: 1px solid var(--line);
+}
+#studio #scene-export h3 { margin: 0; overflow-wrap: anywhere; }
+#studio #scene-export div { display: flex; gap: 8px; }
+#studio #scene-export div button { margin-top: 10px; min-width: 0; flex: 1; }
+#studio #inspector #export-options button:not(.cta) {
+  background: var(--well);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+}
+#studio #inspector #split-info #split-multi:hover,
+#studio #inspector #refine button:not(.cta):not(.active):hover,
+#studio #inspector #export-options button:not(.cta):hover {
+  background: var(--surface-hover);
+  border-color: var(--blue);
+}
+
+#studio #inspector #refine .active,
+#studio #inspector #refine #r-tools .active {
+  background: var(--selected) !important;
+  color: var(--accent-ink) !important;
+  border-color: var(--prism-border) !important;
+  box-shadow: none !important;
+}
+
+#studio #split-prompt,
+#studio #query,
+#studio #r-name,
+#studio #r-engine,
+#studio #r-direction,
+#studio #split-controls select {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+}
+#studio #split-prompt:focus,
+#studio #query:focus {
+  border-color: var(--blue);
+  outline: none;
+}
+
+/* =========================================================================
+   6. EMPTY HOME (#empty) — Sleek Obsidian optical dropzone
+   ========================================================================= */
+#studio #empty {
+  background: var(--chrome);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: var(--panel-shadow);
+}
+#studio #empty h1 {
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+#studio #empty .intro p,
+#studio #empty .dropbox span {
+  color: var(--muted);
+}
+#studio #empty .dropbox {
+  background: linear-gradient(180deg, var(--selected), var(--well));
+  border: 1px dashed var(--prism-border);
+  border-radius: 12px;
+}
+#studio #empty .demo {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#studio #empty .tiles span {
+  background: repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%) 0 0 / 12px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+#studio #empty #example {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* =========================================================================
+   7. RELATIONS VIEW & DIALOGS — Fully unified optical system
+   ========================================================================= */
+#studio #stage .rel-view {
+  --surface: var(--chrome);
+  --line: var(--line-strong);
+  background: var(--sky);
+  background-size: 24px 24px, 120px 120px, 120px 120px, auto;
+  color: var(--ink);
+}
+#studio #stage :is(.rel-bar, .rel-strip, .rel-card, .rel-note, .rel-journal) {
+  background: var(--chrome);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  box-shadow: var(--panel-shadow);
+}
+#studio #stage .rel-card.material {
+  border-color: var(--prism-border);
+  box-shadow: 0 0 26px rgba(34, 211, 238, 0.16), var(--panel-shadow);
+}
+#studio #stage .rel-line {
+  color: var(--blue);
+  background: linear-gradient(90deg, var(--blue), var(--prism-violet));
+}
+#studio #stage .rel-line::before,
+#studio #stage .rel-line::after {
+  background: var(--paper);
+  border-color: var(--blue);
+}
+#studio #stage .rel-line::after {
+  border-color: var(--prism-violet);
+}
+#studio #stage .rel-journal li::before {
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--selected);
+}
+
+/* Dialogs & menus */
+:root[data-theme] dialog,
+body dialog:is(#lr, #motion, .material-version, #photos, #mask-editor, #patch-layer) {
+  background: var(--chrome);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.52);
+}
+:root[data-theme] dialog::backdrop {
+  background: rgba(5, 7, 12, 0.62);
+  backdrop-filter: blur(6px);
+}
+#studio .menu {
+  background: var(--chrome);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: var(--panel-shadow);
+}
+#studio .menu button:hover,
+#scene-list button:hover,
+#scene-list button:focus-visible {
+  background: var(--selected);
+  color: var(--accent-ink);
+}
+#studio .layer-insertion,
+body .layer-insertion {
+  background: var(--blue);
+  box-shadow: 0 0 8px var(--blue);
+}
+body .layer-ghost {
+  background: var(--chrome);
+  color: var(--accent-ink);
+  border-color: var(--blue);
+}
+
+/* Mobile refinements */
+@media (max-width: 1120px) {
+  #studio #bar #commands .label {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #studio #bar .brand-badge,
+  #studio #bar #commands {
+    display: none;
+  }
+  #studio #steps button.current::before {
+    left: 14px;
+    right: 14px;
+    top: auto;
+    bottom: -3px;
+    width: auto;
+    height: 2.5px;
+  }
+}
