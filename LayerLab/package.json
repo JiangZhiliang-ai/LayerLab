@@ -1,1 +1,1 @@
-{"name":"layerlab-local","private":true,"version":"0.1.0","dependencies":{"@napi-rs/canvas":"^0.1.80","ag-psd":"34.2.9"},"devDependencies":{"linkedom":"0.18.12"}}
+{"name":"layerlab-local","private":true,"version":"0.1.1","dependencies":{"@napi-rs/canvas":"^0.1.80","ag-psd":"34.2.9"},"devDependencies":{"linkedom":"0.18.12"}}

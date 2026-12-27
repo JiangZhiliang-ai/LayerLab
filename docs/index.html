@@ -10,11 +10,11 @@
   <meta property="og:title" content="LayerLab · 一张好图，别只用一次">
   <meta property="og:description" content="从一张照片里取出摆件，放进另一张。试着拖动它，看看投影和图层如何变化。">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.png">
+  <meta property="og:image" content="https://jiangzhiliang-ai.github.io/LayerLab/showcase/relations.png?v=011">
   <link rel="canonical" href="https://jiangzhiliang-ai.github.io/LayerLab/">
   <link rel="icon" href="showcase/studio-icon.png">
-  <link rel="stylesheet" href="showcase.css">
-  <script src="showcase.js" defer></script>
+  <link rel="stylesheet" href="showcase.css?v=011">
+  <script src="showcase.js?v=011" defer></script>
   <title>LayerLab · 一张好图，别只用一次</title>
 </head>
 <body>
@@ -23,6 +23,7 @@
     <a class="brand" href="#top"><img id="icon" src="showcase/studio-icon.png" width="38" height="38" alt="">LayerLab</a>
     <nav aria-label="主导航">
       <a href="#how">操作演示</a>
+        <a href="#room">移开摆件</a>
       <a href="#batch">批量拆图</a>
       <a href="#install">本地安装</a>
       <a class="repo" href="https://github.com/JiangZhiliang-ai/LayerLab" target="_blank" rel="noopener noreferrer">查看 GitHub</a>
@@ -33,11 +34,11 @@
   <section class="bound hero">
     <div class="word">
       <h1>一张好图，<br>别只用一次。</h1>
-      <p class="lead">把商品从照片里单独提取出来，拖进另一张图。LayerLab 会自动补绘原背景，还能导出分层 PSD，方便同事接着改。</p>
+      <p class="lead">从照片里取出商品，换个场景，再把摆件、投影和背景分层交给设计师。下次改图，想动哪一层就动哪一层。</p>
       <p class="value">本地批量拆图，不消耗云端额度。</p>
       <div class="actions">
-        <a class="download" data-dl="final" href="showcase/final.psd" download="海岸分层.psd">下载三层 PSD</a>
-        <a class="sub" data-dl="subject" href="showcase/cat.png" download="金色猫摆件.png">下载透明 PNG</a>
+        <a class="download" data-dl="final" href="showcase/final.psd?v=011" download="海岸分层.psd">下载三层 PSD</a>
+        <a class="sub" data-dl="subject" href="showcase/cat.png?v=011" download="金色猫摆件.png">下载透明 PNG</a>
       </div>
     </div>
     <figure aria-label="海岸分层 PSD 交互示例">
@@ -47,20 +48,20 @@
           <button id="reset" type="button">恢复原样</button>
         </div>
         <div class="scene" id="scene">
-          <img id="sea" src="showcase/sea.png" alt="海岸底图" draggable="false">
-          <img id="shadow" src="showcase/shadow.png" alt="摆件投影" draggable="false">
-          <img id="cat" src="showcase/figurine.png" tabindex="0" draggable="false" alt="金色猫摆件，可拖动或用方向键移动">
+          <img id="sea" src="showcase/sea.png?v=011" alt="海岸底图" draggable="false">
+          <img id="shadow" src="showcase/shadow.png?v=011" alt="摆件投影" draggable="false">
+          <img id="cat" src="showcase/figurine.png?v=011" tabindex="0" draggable="false" alt="金色猫摆件，可拖动或用方向键移动">
         </div>
         <div class="controls">
           <div class="row" role="group" aria-label="图层可见性">
-            <label class="switch"><input type="checkbox" checked data-item="cat"><img src="showcase/figurine.png" alt="">摆件</label>
-            <label class="switch"><input type="checkbox" checked data-item="shadow"><img src="showcase/shadow.png" alt="">投影</label>
-            <label class="switch"><input type="checkbox" checked data-item="sea"><img src="showcase/sea.png" alt="">海岸</label>
+            <label class="switch"><input type="checkbox" checked data-item="cat"><img src="showcase/figurine.png?v=011" alt="">摆件</label>
+            <label class="switch"><input type="checkbox" checked data-item="shadow"><img src="showcase/shadow.png?v=011" alt="">投影</label>
+            <label class="switch"><input type="checkbox" checked data-item="sea"><img src="showcase/sea.png?v=011" alt="">海岸</label>
           </div>
           <label class="tone">投影不透明度<input type="range" id="opacity" value="100" min="0" max="100" step="1"><output id="percent" for="opacity">100%</output></label>
         </div>
       </div>
-      <figcaption>试着拖动摆件，或关掉投影。网页上的调整只用于预览，下载的 PSD 保留原样。</figcaption>
+      <figcaption>拖动摆件，或单独关掉投影。下载的 PSD 保留初始状态。<a href="#room">看看摆件原来的位置</a></figcaption>
       <noscript>请启用 JavaScript 拖动和切换图层。也可以直接下载示例文件。</noscript>
     </figure>
   </section>
@@ -69,31 +70,53 @@
       <div class="runhead">
         <h2>摆件是怎么到海边的？</h2>
         <div class="strip" role="group" aria-label="选择操作">
-          <button data-clip="select" aria-pressed="false">点选提取</button>
           <button data-clip="flow" aria-pressed="true">跨图拖动</button>
           <button data-clip="light" aria-pressed="false">光影融合</button>
           <button data-clip="journey" aria-pressed="false">历史恢复</button>
+          <button data-clip="select" aria-pressed="false">点选存 PNG</button>
         </div>
       </div>
-      <p id="instruction" aria-live="polite">在同一张无限画布上，把猫摆件从木柜拖到沙滩。两张图都能接着改。</p>
-      <img class="film" src="showcase/opening.png" width="1088" height="518" alt="LayerLab 跨图拖动实录" id="movie">
+      <p id="instruction" aria-live="polite">打开内置六层示例，把金色猫摆件从木柜拖到沙滩。书本单独占一层，留在原位。</p>
+      <img class="film" src="showcase/opening.png?v=011" width="1310" height="624" alt="LayerLab 内置六层示例跨图拖动实录" id="movie">
       <div class="playerbar"><span>工作台实录，已略去部分等待时间。</span><button type="button" id="again">播放动图</button></div>
     </div>
+  </section>
+  <section id="room" class="section bound batch room">
+    <div>
+      <h2>摆件挪开后，<br>书脊还在吗？</h2>
+      <p>切换摆件的显示状态，看三本书的左端、画框下沿和木柜表面。两张图来自同一份六层示例，只有摆件的位置发生了变化。</p>
+      <p>想自己试试？下载家居 PSD，隐藏「金色猫摆件」，再单独移动「书本」。</p>
+      <div class="actions">
+        <a class="download" data-dl="room" href="showcase/room.psd" download="午后家居.psd">下载家居六层 PSD</a>
+        <a class="sub" href="showcase/background.png?v=011" target="_blank" rel="noopener">查看移开后的 PNG</a>
+      </div>
+    </div>
+    <figure>
+      <button id="room-toggle" type="button" aria-label="显示金色猫摆件" aria-pressed="false">
+        <img id="room-after" src="showcase/background.png?v=011" width="576" height="416" alt="移开摆件后露出的书脊、画框和木柜">
+        <img id="room-before" src="showcase/room-study.png?v=011" width="576" height="416" alt="摆件在木柜上，挡住书脊和部分画框" hidden>
+      </button>
+      <figcaption><span id="room-state" aria-live="polite">摆件已移开 · 5 个可见图层</span><button type="button" id="room-switch">放回摆件</button></figcaption>
+    </figure>
   </section>
   <section id="batch" class="section bound batch">
     <div>
       <h2>两张图排队处理，<br>导出一份六层 PSD</h2>
-      <p>把家居图和海岸图一起放进「批量拆图」，选择「按物件提取」。本例启用了深度和目标检测模型，每张图各拆出两个物件和一层背景。</p>
-      <p>这次拆图和导出全程只连接本机服务。处理速度取决于电脑配置，拆分结果取决于图片内容。</p>
-      <div class="actions"><a class="download" data-dl="batch" href="showcase/batch.psd" download="双图批量拆分.psd">下载六层 PSD</a></div>
+      <p>把两张静物图放进「批量拆图」，选择「按物件提取」。点击「先识别」，在每张图里勾选摆件和花瓶。</p>
+      <p>为保留木纹和沙纹，拆出四个物件后，我们把两张自动补绘的背景换成了预先保存的干净底图。下载 PSD，逐个隐藏摆件和花瓶就能查看。</p>
+      <div class="actions">
+        <a class="download" data-dl="batch" href="showcase/batch.psd?v=011" download="双图批量拆分.psd">下载双图六层 PSD</a>
+        <a class="sub" data-dl="inputs" href="showcase/batch-inputs.zip" download="两张输入图和底图.zip">下载输入图和底图</a>
+      </div>
     </div>
     <figure>
-      <img id="batchshot" loading="lazy" src="showcase/batch.png" width="2100" height="1230" alt="两张图片拆成的六个图层">
+      <img id="batchshot" loading="lazy" src="showcase/batch.png?v=011" width="2100" height="1230" alt="批量拆出的四件素材和两张干净底图">
       <figcaption><span id="batchtxt" aria-live="polite">查看右侧图层面板中的两组素材。</span><button type="button" id="toggleproof">查看批量记录</button></figcaption>
     </figure>
   </section>
   <details class="bound repair">
-    <summary>移走摆件后，被挡住的书脊怎么办？</summary>
+    <summary>只有一张平面图，怎么补全被挡住的部分？</summary>
+    <p>内置示例已经把书本拆成独立图层。处理自己的平面图时，「提为独立图层并补背景」会让模型推测被遮挡的部分。书脊、文字、细纹可能会变形或发虚，交付前请移开素材，放大检查原位。</p>
     <p>安装 <a href="https://github.com/JiangZhiliang-ai/LayerLab/blob/main/LayerLab/README.md#可选权重">SegRefiner 和 PCNet</a> 后，在家居图组里选中书本，打开「图层精修 → 补全被挡部分」，对比基础补全和单图深修。右图的橙色区域是模型推测的内容。确认后只改动书本这一层，标色不会写入文件。</p>
     <img src="showcase/repair.png" loading="lazy" width="1400" height="900" alt="书本的基础补全和单图深修对照，右图用橙色标出了摆件原先挡住的部分">
   </details>

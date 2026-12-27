@@ -146,10 +146,18 @@ a:focus-visible,button:focus-visible,input:focus-visible {outline:3px solid #008
 }
 /* Native layer bounds in the 583 × 388 sample PSD. */
 #sea {inset:0;width:100%;height:100%}
-#cat {left:51.1149228%;top:54.6391753%;width:13.3790738%;height:29.3814433%}
-#shadow {left:48.1989708%;top:79.8969072%;width:29.8456261%;height:17.0103093%}
+#cat {left:50.77186964%;top:54.38144330%;width:14.06518010%;height:30.41237113%}
+#shadow {left:47.51286449%;top:79.63917526%;width:29.84562607%;height:17.52577320%}
 .repair {border-top:1px solid #c9d7e3;padding:22px 0 44px}
 .repair summary {font-size:clamp(17px,1.55vw,21px);font-weight:650;cursor:pointer;color:var(--accent)}
 .repair summary:focus-visible {outline:3px solid #0088bd;outline-offset:4px}
 .repair p {font-size:16px;color:var(--body);line-height:1.85;max-width:46em;margin:15px 0 20px}
 .repair img {display:block;width:100%;max-width:1050px;height:auto;border-radius:8px}
+
+.room {border-bottom:1px solid #c9d7e3}
+.room figure {width:100%;max-width:620px;justify-self:center}
+#room-toggle {display:block;width:100%;border-radius:10px;overflow:hidden}
+#room-toggle img {width:100%;height:auto}
+#room-toggle:focus-visible {outline-offset:4px}
+@media(max-width:850px){.room figure{max-width:576px}}
+@media(max-width:780px){nav a[href="#room"]{display:none}}

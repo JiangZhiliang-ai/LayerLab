@@ -2,44 +2,50 @@
 <h1 align="center">LayerLab</h1>
 <p align="center"><strong>一张好图，别只用一次。</strong></p>
 <p align="center">开源的本地 AI 拆图工作台。在无限画布上批量拆图、提取透明素材、补绘背景，导出可编辑的分层 PSD。<br>模型装好后在本机推理，不用上传原图，不消耗云端额度。</p>
-<p align="center"><a href="https://jiangzhiliang-ai.github.io/LayerLab/"><strong>在线拖动示例</strong></a>　·　<a href="https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip">下载源码 ZIP</a>　·　<a href="#安装与使用">安装与使用</a>　·　<a href="LayerLab/README.md#配置精修服务">精修服务配置</a></p>
+<p align="center"><a href="https://jiangzhiliang-ai.github.io/LayerLab/?v=011"><strong>在线拖动示例</strong></a>　·　<a href="https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip">下载源码 ZIP</a>　·　<a href="#安装与使用">安装与使用</a>　·　<a href="LayerLab/README.md#配置精修服务">精修服务配置</a></p>
 
-[![从木柜上取出金色猫摆件，拖到海岸照里](https://jiangzhiliang-ai.github.io/LayerLab/showcase/flow.gif)](https://jiangzhiliang-ai.github.io/LayerLab/)
+[![在内置六层示例中，把金色猫摆件从木柜拖到海岸照里](https://jiangzhiliang-ai.github.io/LayerLab/showcase/flow.gif?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=011#how)
 
-**试着动一动这只猫。** [打开交互演示](https://jiangzhiliang-ai.github.io/LayerLab/)，拖动摆件，关掉投影，调节不透明度。网页提供固定示例，用自己的图片请[安装到本机](#安装与使用)。
+**[试着移开摆件，看看被挡住的三本书](https://jiangzhiliang-ai.github.io/LayerLab/?v=011#room)**　·　[下载家居六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/room.psd?v=011)
 
-## 一次提取，多张图接着用
+上面的实录使用内置六层示例。摆件、书本、花瓶、台灯、装饰画和木柜背景各占一层。打开「体验示例」，保留默认参数，点击「查看示例拆分结果」，就能把摆件单独拖到海边。
 
-在「图层精修」里点选猫摆件，检查透明预览，选择「提为独立图层并补背景」。原图和新素材留在同一张画布上。
-
-![点选摆件、检查选区、提取透明图层](https://jiangzhiliang-ai.github.io/LayerLab/showcase/select.gif)
-
-| 家居原图 | 移走摆件后补绘的背景 |
+| 摆件在木柜上 | 移开摆件，书本留在原位 |
 | :---: | :---: |
-| ![原来的摆件挡住了书脊](https://jiangzhiliang-ai.github.io/LayerLab/showcase/room-study.png) | ![原位补绘后的书脊和桌面](https://jiangzhiliang-ai.github.io/LayerLab/showcase/background.png) |
+| ![六层示例里，金色猫摆件挡住了书脊](https://jiangzhiliang-ai.github.io/LayerLab/showcase/room-study.png?v=011) | ![移开摆件后露出的三本书、画框和桌面](https://jiangzhiliang-ai.github.io/LayerLab/showcase/background.png?v=011) |
+
+## 只想取出一个物件，怎么做？
+
+在「图层精修」里点选原照片上的摆件，检查耳尖和尾巴，点击「单层 PNG」保存透明素材。这个操作会保留原照片。
+
+![在平面照片上点选透明素材并保存 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/select.gif?v=011)
+
+需要在原图里挪动物件时，选择「提为独立图层并补背景」。模型会推测被遮挡的内容，直线和小字可能发虚。交付前移开素材，放大检查原位。
 
 <details>
 <summary><strong>查看光影融合和投影效果</strong></summary>
 
-把摆件拖到海岸照，选中「光影融合 → 融合到下方图片」。投影是独立图层，可以单独减淡或关闭。
+在六层示例里把摆件拖到海岸照，选择「光影融合 → 融合到下方图片」。投影是独立图层，可以单独减淡或关闭。
 
-![调色并生成投影的工作台实录](https://jiangzhiliang-ai.github.io/LayerLab/showcase/light.gif)
+![调色并生成投影的工作台实录](https://jiangzhiliang-ai.github.io/LayerLab/showcase/light.gif?v=011)
 
 | 刚拖入海岸照 | 调色、加投影后 |
 | :---: | :---: |
-| ![未加投影的海岸照](https://jiangzhiliang-ai.github.io/LayerLab/showcase/plain.png) | ![添加投影后的合成图](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.png) |
+| ![未加投影的海岸照](https://jiangzhiliang-ai.github.io/LayerLab/showcase/plain.png?v=011) | ![添加投影后的合成图](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.png?v=011) |
 
 </details>
 
-[透明摆件 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/cat.png)　·　[合成图 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.png)　·　[三层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.psd)
+[透明摆件 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/cat.png?v=011)　·　[合成图 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.png?v=011)　·　[三层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.psd?v=011)
 
 ## 两张图排队拆，交付一份六层 PSD
 
-把家居图和海岸图一起导入，进入「图层精修 → 批量拆图 → 按物件提取」。这个示例启用了深度和目标检测模型，每张图得到两个物件和一层背景。识别结果会随图片和已安装的模型变化。导出整张画布后，六个图层都可以继续编辑。
+把木柜和沙滩两张静物图一起导入，进入「图层精修 → 批量拆图 → 按物件提取」，点击「先识别」，在每张图里勾选摆件和花瓶。两张图一共提取出四个物件。
 
-[![批量拆分后的两组图片，右侧列出六个图层](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.png)](https://jiangzhiliang-ai.github.io/LayerLab/#batch)
+为了保留桌面纹理和沙滩上的波纹，示例使用了预先保存的空场景。移除两张自动补绘的背景，导入对应的干净底图并选择「置于底层」，再导出画布 PSD。下载后可以逐层隐藏四个物件，查看底图。
 
-[查看批量记录](https://jiangzhiliang-ai.github.io/LayerLab/#batch)　·　[下载六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.psd)
+[![批量拆分后的两组图片，右侧列出六个图层](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.png?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=011#batch)
+
+[查看批量记录](https://jiangzhiliang-ai.github.io/LayerLab/?v=011#batch)　·　[两张输入图和两张干净底图](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch-inputs.zip)　·　[下载双图六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.psd?v=011)
 
 ### 被摆件挡住的书脊，怎么补？
 
@@ -51,14 +57,14 @@
 
 ## 找回素材的上一个版本
 
-打开「素材关系」，查看摆件来自哪张图、现在用在哪张图。进入「流转记录」，选择「预览恢复 → 恢复此版本」。示例中摆件回到木柜上，其他素材保持原样。
+打开「素材关系」，查看摆件来自哪张图、现在用在哪张图。进入「流转记录」，选择「预览恢复 → 恢复此版本」。示例中摆件回到木柜上，海岸的关联投影也随之消失。其他素材保持原样。
 
-![从流转记录中预览并恢复提取时的版本](https://jiangzhiliang-ai.github.io/LayerLab/showcase/journey.gif)
+![从流转记录中预览并恢复提取时的版本](https://jiangzhiliang-ai.github.io/LayerLab/showcase/journey.gif?v=011)
 
 <details>
 <summary>查看素材关系和恢复范围</summary>
 
-![从家居照中提取摆件并用在海岸照中](https://jiangzhiliang-ai.github.io/LayerLab/showcase/relations.png)
+![从家居照中提取摆件并用在海岸照中](https://jiangzhiliang-ai.github.io/LayerLab/showcase/relations.png?v=011)
 
 在画布左上角打开「素材关系」，点击「流转记录」。点底部缩略图查看单件素材，或切换到「全部记录」查看本画布的操作，包括已移除的素材。复制或通过素材库带入的已有记录标为「来源」，仅在单件视图中展示。
 
@@ -70,13 +76,13 @@
 
 ## 安装与使用
 
-[在线演示](https://jiangzhiliang-ai.github.io/LayerLab/)无需安装。要处理自己的图片，请[下载源码 ZIP](https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip) 并解压，或克隆本仓库。源码包含工作台、精修服务代码和演示文件，不含模型、运行环境或个人项目。
+[在线演示](https://jiangzhiliang-ai.github.io/LayerLab/?v=011)无需安装。要处理自己的图片，请[下载源码 ZIP](https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip) 并解压，或克隆本仓库。源码包含工作台、精修服务代码和演示文件，不含模型、运行环境或个人项目。
 
 | 你想做什么 | 需要安装什么 |
 | --- | --- |
 | 体验示例、按层数拆分、导出 PNG 或图层 ZIP | 主工作台 |
 | 点选物件、补绘背景、导出分层 PSD | 主工作台和[本地精修服务](LayerLab/README.md#配置精修服务) |
-| 像上面一样批量提取物件 | 除上述两部分外，按精修说明配置 CLIP 识别模型 |
+| 按物件批量提取 | 除上述两部分外，按精修说明配置 CLIP 识别模型 |
 | 补全已拆分图层中被遮挡的部分 | [SegRefiner 和 PCNet-M、PCNet-C](LayerLab/README.md#可选权重) |
 
 ### 1. 安装主工作台
@@ -106,7 +112,7 @@ python setup_studio.py
 <details>
 <summary>查看预置六层示例的操作</summary>
 
-![在图层面板中分别开关摆件、花瓶和台灯](https://jiangzhiliang-ai.github.io/LayerLab/showcase/layers.gif)
+![在图层面板中分别开关摆件、花瓶和台灯](https://jiangzhiliang-ai.github.io/LayerLab/showcase/layers.gif?v=011)
 
 </details>
 

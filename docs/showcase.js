@@ -18,12 +18,12 @@ if (location.protocol === "file:") {
 
 // Coordinates are in the original PSD's pixels, independent of the viewport.
 function move(dx, dy) {
-  x = Math.max(-298, Math.min(583 - 298 - 78, dx));
-  y = Math.max(-212, Math.min(388 - 212 - 114, dy));
-  cat.style.left = (298 + x) / 583 * 100 + "%";
-  cat.style.top = (212 + y) / 388 * 100 + "%";
-  shadow.style.left = (281 + x) / 583 * 100 + "%";
-  shadow.style.top = (310 + y) / 388 * 100 + "%";
+  x = Math.max(-296, Math.min(583 - 296 - 82, dx));
+  y = Math.max(-211, Math.min(388 - 211 - 118, dy));
+  cat.style.left = (296 + x) / 583 * 100 + "%";
+  cat.style.top = (211 + y) / 388 * 100 + "%";
+  shadow.style.left = (277 + x) / 583 * 100 + "%";
+  shadow.style.top = (309 + y) / 388 * 100 + "%";
 }
 function update() {
   for (const box of toggles) el(box.dataset.item).hidden = !box.checked;
@@ -63,10 +63,10 @@ cat.onkeydown = event => {
 update();
 
 const clips = {
-  select: "在「图层精修」中点选摆件。确认选区后，把摆件提为独立图层，让模型补绘它挡住的部分。",
-  flow: "在同一张无限画布上，把猫摆件从木柜拖到沙滩。两张图都能接着改。",
+  select: "只需要透明素材时，在原照片上点选摆件，检查耳尖和尾巴，点击「单层 PNG」。原图保持不变。",
+  flow: "打开内置六层示例，把金色猫摆件从木柜拖到沙滩。书本单独占一层，留在原位。",
   light: "选择「光影融合」，让摆件的颜色贴近海岸的光线。新生成的投影会单独占一层。",
-  journey: "打开「素材关系」，从流转记录中恢复提取时的版本。摆件回到木柜上，其他素材保持原样。"
+  journey: "打开「素材关系」，从流转记录中恢复提取时的版本。摆件回到木柜上，关联的投影也会一同移除。"
 };
 const buttons = document.querySelectorAll("[data-clip]");
 const film = el("movie"), play = el("again");
@@ -79,10 +79,10 @@ async function show(key) {
   el("instruction").textContent = clips[key];
   film.alt = clips[key];
   play.textContent = "加载中…";
-  const path = "showcase/" + key + ".gif";
+  const path = "showcase/" + key + ".webp?v=011";
   try {
     if (location.protocol === "file:") {
-      film.src = path + "?play=" + request;
+      film.src = path + "&play=" + request;
     } else {
       if (!cache.has(key)) {
         const response = await fetch(path);
@@ -99,7 +99,7 @@ async function show(key) {
   } catch {
     if (turn !== request) return;
     cache.delete(key);
-    film.src = "showcase/opening.png";
+    film.src = "showcase/opening.png?v=011";
     film.alt = "工作台画布";
     el("instruction").textContent = "动图加载失败，请检查网络后重试。";
     play.textContent = "重新加载";
@@ -119,8 +119,18 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObse
 let report = false;
 el("toggleproof").onclick = () => {
   report = !report;
-  el("batchshot").src = report ? "showcase/queue.png" : "showcase/batch.png";
-  el("batchtxt").textContent = report ? "按物件提取，两张图都已完成。" : "查看右侧图层面板中的两组素材。";
+  el("batchshot").src = report ? "showcase/queue.png?v=011" : "showcase/batch.png?v=011";
+  el("batchtxt").textContent = report ? "按层数拆图，两张图都已处理完成。" : "查看右侧图层面板中的两组素材。";
   el("batchshot").alt = el("batchtxt").textContent;
   el("toggleproof").textContent = report ? "查看拆分结果" : "查看批量记录";
 };
+
+function toggleRoom() {
+  const show = el("room-before").hidden;
+  el("room-before").hidden = !show;
+  el("room-after").hidden = show;
+  el("room-toggle").setAttribute("aria-pressed", String(show));
+  el("room-state").textContent = show ? "摆件已放回 · 6 个可见图层" : "摆件已移开 · 5 个可见图层";
+  el("room-switch").textContent = show ? "移开摆件" : "放回摆件";
+}
+el("room-switch").onclick = el("room-toggle").onclick = toggleRoom;
