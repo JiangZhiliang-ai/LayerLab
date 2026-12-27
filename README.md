@@ -1,26 +1,26 @@
 <p align="center"><img src="https://jiangzhiliang-ai.github.io/LayerLab/showcase/studio-icon.png" width="64" alt="LayerLab"></p>
 <h1 align="center">LayerLab</h1>
-<p align="center"><strong>一张好图，别只用一次。</strong></p>
-<p align="center">开源的本地 AI 拆图工作台。在无限画布上批量拆图、提取透明素材、补绘背景，导出可编辑的分层 PSD。<br>模型装好后在本机推理，不用上传原图，不消耗云端额度。</p>
-<p align="center"><a href="https://jiangzhiliang-ai.github.io/LayerLab/?v=011"><strong>在线拖动示例</strong></a>　·　<a href="https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip">下载源码 ZIP</a>　·　<a href="#安装与使用">安装与使用</a>　·　<a href="LayerLab/README.md#配置精修服务">精修服务配置</a></p>
+<p align="center"><strong>把平面图片拆成可编辑的图层</strong></p>
+<p align="center">从照片里提取商品，拖到新场景里，导出透明 PNG 或分层 PSD。<br>在无限画布上批量处理多张图片，模型在本机运行，原图无需上传。</p>
+<p align="center"><a href="https://jiangzhiliang-ai.github.io/LayerLab/?v=011b"><strong>在线拖动示例</strong></a>　·　<a href="https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip">下载源码 ZIP</a>　·　<a href="#安装与使用">安装与使用</a>　·　<a href="LayerLab/README.md#配置精修服务">精修服务配置</a></p>
 
-[![在内置六层示例中，把金色猫摆件从木柜拖到海岸照里](https://jiangzhiliang-ai.github.io/LayerLab/showcase/flow.gif?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=011#how)
+[![在内置六层示例中，把金色猫摆件从木柜拖到海岸照里](https://jiangzhiliang-ai.github.io/LayerLab/showcase/flow.gif?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b#how)
 
-**[试着移开摆件，看看被挡住的三本书](https://jiangzhiliang-ai.github.io/LayerLab/?v=011#room)**　·　[下载家居六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/room.psd?v=011)
+**[在线切换摆件图层](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b#room)**　·　[下载家居六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/room.psd?v=011)
 
-上面的实录使用内置六层示例。摆件、书本、花瓶、台灯、装饰画和木柜背景各占一层。打开「体验示例」，保留默认参数，点击「查看示例拆分结果」，就能把摆件单独拖到海边。
+在内置的家居示例里，金色猫摆件和书本各占一层。把摆件拖到海边，书本留在原位。用「光影融合」添加投影后，导出的 [海岸 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.psd?v=011) 里，摆件、投影和背景可以分开调整。
 
 | 摆件在木柜上 | 移开摆件，书本留在原位 |
 | :---: | :---: |
 | ![六层示例里，金色猫摆件挡住了书脊](https://jiangzhiliang-ai.github.io/LayerLab/showcase/room-study.png?v=011) | ![移开摆件后露出的三本书、画框和桌面](https://jiangzhiliang-ai.github.io/LayerLab/showcase/background.png?v=011) |
 
-## 只想取出一个物件，怎么做？
+## 把照片里的物件存成透明 PNG
 
-在「图层精修」里点选原照片上的摆件，检查耳尖和尾巴，点击「单层 PNG」保存透明素材。这个操作会保留原照片。
+在「图层精修」里点选摆件，点击「单层 PNG」。保存的透明素材可以直接用在另一张海报里，原照片保持不变。
 
 ![在平面照片上点选透明素材并保存 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/select.gif?v=011)
 
-需要在原图里挪动物件时，选择「提为独立图层并补背景」。模型会推测被遮挡的内容，直线和小字可能发虚。交付前移开素材，放大检查原位。
+想在原图上重新排版，选择「提为独立图层并补背景」。摆件可以单独移动，模型会补绘它原先挡住的区域。
 
 <details>
 <summary><strong>查看光影融合和投影效果</strong></summary>
@@ -37,23 +37,23 @@
 
 [透明摆件 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/cat.png?v=011)　·　[合成图 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.png?v=011)　·　[三层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.psd?v=011)
 
-## 两张图排队拆，交付一份六层 PSD
+## 批量提取多张图里的商品
 
-把木柜和沙滩两张静物图一起导入，进入「图层精修 → 批量拆图 → 按物件提取」，点击「先识别」，在每张图里勾选摆件和花瓶。两张图一共提取出四个物件。
+把一组照片放上画布，打开「图层精修 → 批量拆图 → 按物件提取」。点击「先识别」，勾选每张图里要保留的物件，再一起拆分。
 
-为了保留桌面纹理和沙滩上的波纹，示例使用了预先保存的空场景。移除两张自动补绘的背景，导入对应的干净底图并选择「置于底层」，再导出画布 PSD。下载后可以逐层隐藏四个物件，查看底图。
+示例 PSD 包含从两张照片中提取的四个物件，以及两张预先保存的空场景底图。打开文件，可以分别移动两组摆件和花瓶。
 
-[![批量拆分后的两组图片，右侧列出六个图层](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.png?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=011#batch)
+[![批量拆分后的两组图片，右侧列出六个图层](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.png?v=011)](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b#batch)
 
-[查看批量记录](https://jiangzhiliang-ai.github.io/LayerLab/?v=011#batch)　·　[两张输入图和两张干净底图](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch-inputs.zip)　·　[下载双图六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.psd?v=011)
+[查看批量记录](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b#batch)　·　[下载原图和空场景底图](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch-inputs.zip)　·　[下载双图六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.psd?v=011)
 
-### 被摆件挡住的书脊，怎么补？
+### 补全被遮挡的部分
 
 配置 [SegRefiner 和 PCNet](LayerLab/README.md#可选权重) 后，在已拆开的图组中选中书本，点击「图层精修 → 补全被挡部分」。对比基础补全和单图深修，再打开「查看来源」。右图的橙色区域由模型推测，标色只在预览中显示。确认后只更新书本图层。
 
 ![书脊缺口的基础补全和单图深修对比](https://jiangzhiliang-ai.github.io/LayerLab/showcase/repair.png)
 
-还有同一物件的另一张照片时，可以用透明 PNG 或画布上的图层作参考。文字、商标、细线和隐藏纹理需要对照实物核验。[查看补全方式和限制](LayerLab/README.md#复杂材质与隐藏细节)
+如果还有同一物件的另一张照片，可以用透明 PNG 或画布上的图层作参考。[查看参考图用法](LayerLab/README.md#复杂材质与隐藏细节)
 
 ## 找回素材的上一个版本
 
@@ -76,7 +76,7 @@
 
 ## 安装与使用
 
-[在线演示](https://jiangzhiliang-ai.github.io/LayerLab/?v=011)无需安装。要处理自己的图片，请[下载源码 ZIP](https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip) 并解压，或克隆本仓库。源码包含工作台、精修服务代码和演示文件，不含模型、运行环境或个人项目。
+[在线演示](https://jiangzhiliang-ai.github.io/LayerLab/?v=011b)无需安装。要处理自己的图片，请[下载源码 ZIP](https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip) 并解压，或克隆本仓库。源码包含工作台、精修服务代码和演示文件，不含模型、运行环境或个人项目。
 
 | 你想做什么 | 需要安装什么 |
 | --- | --- |

@@ -23,7 +23,7 @@
     <a class="brand" href="#top"><img id="icon" src="showcase/studio-icon.png" width="38" height="38" alt="">LayerLab</a>
     <nav aria-label="主导航">
       <a href="#how">操作演示</a>
-        <a href="#room">移开摆件</a>
+      <a href="#room">切换图层</a>
       <a href="#batch">批量拆图</a>
       <a href="#install">本地安装</a>
       <a class="repo" href="https://github.com/JiangZhiliang-ai/LayerLab" target="_blank" rel="noopener noreferrer">查看 GitHub</a>
@@ -34,8 +34,8 @@
   <section class="bound hero">
     <div class="word">
       <h1>一张好图，<br>别只用一次。</h1>
-      <p class="lead">从照片里取出商品，换个场景，再把摆件、投影和背景分层交给设计师。下次改图，想动哪一层就动哪一层。</p>
-      <p class="value">本地批量拆图，不消耗云端额度。</p>
+      <p class="lead">把照片里的商品拖进新场景，导出分层 PSD。<br>商品、投影和背景都能单独调整。</p>
+      <p class="value">本地批量拆图，原图无需上传。</p>
       <div class="actions">
         <a class="download" data-dl="final" href="showcase/final.psd?v=011" download="海岸分层.psd">下载三层 PSD</a>
         <a class="sub" data-dl="subject" href="showcase/cat.png?v=011" download="金色猫摆件.png">下载透明 PNG</a>
@@ -61,14 +61,14 @@
           <label class="tone">投影不透明度<input type="range" id="opacity" value="100" min="0" max="100" step="1"><output id="percent" for="opacity">100%</output></label>
         </div>
       </div>
-      <figcaption>拖动摆件，或单独关掉投影。下载的 PSD 保留初始状态。<a href="#room">看看摆件原来的位置</a></figcaption>
+      <figcaption>试着拖动摆件。PSD 保留初始布局。<a href="#room">查看原场景</a></figcaption>
       <noscript>请启用 JavaScript 拖动和切换图层。也可以直接下载示例文件。</noscript>
     </figure>
   </section>
   <section class="section movie" id="how">
     <div class="bound">
       <div class="runhead">
-        <h2>摆件是怎么到海边的？</h2>
+        <h2>把摆件从木柜拖到海边</h2>
         <div class="strip" role="group" aria-label="选择操作">
           <button data-clip="flow" aria-pressed="true">跨图拖动</button>
           <button data-clip="light" aria-pressed="false">光影融合</button>
@@ -83,9 +83,9 @@
   </section>
   <section id="room" class="section bound batch room">
     <div>
-      <h2>摆件挪开后，<br>书脊还在吗？</h2>
-      <p>切换摆件的显示状态，看三本书的左端、画框下沿和木柜表面。两张图来自同一份六层示例，只有摆件的位置发生了变化。</p>
-      <p>想自己试试？下载家居 PSD，隐藏「金色猫摆件」，再单独移动「书本」。</p>
+      <h2>隐藏摆件，<br>书本留在原位</h2>
+      <p>点击图片，放回或移开金色猫摆件。书本和花瓶各有自己的图层，位置保持不变。</p>
+      <p>下载家居六层 PSD，还可以移动书本，重新布置木柜上的陈设。</p>
       <div class="actions">
         <a class="download" data-dl="room" href="showcase/room.psd" download="午后家居.psd">下载家居六层 PSD</a>
         <a class="sub" href="showcase/background.png?v=011" target="_blank" rel="noopener">查看移开后的 PNG</a>
@@ -101,9 +101,9 @@
   </section>
   <section id="batch" class="section bound batch">
     <div>
-      <h2>两张图排队处理，<br>导出一份六层 PSD</h2>
-      <p>把两张静物图放进「批量拆图」，选择「按物件提取」。点击「先识别」，在每张图里勾选摆件和花瓶。</p>
-      <p>为保留木纹和沙纹，拆出四个物件后，我们把两张自动补绘的背景换成了预先保存的干净底图。下载 PSD，逐个隐藏摆件和花瓶就能查看。</p>
+      <h2>批量提取摆件和花瓶</h2>
+      <p>把一组照片放到画布上，在「批量拆图」里选择「按物件提取」。点击「先识别」，勾选需要的物件，再一起拆分。</p>
+      <p>示例 PSD 里有四个提取出来的物件和两张预先保存的空场景底图。摆件和花瓶都可以单独移动。</p>
       <div class="actions">
         <a class="download" data-dl="batch" href="showcase/batch.psd?v=011" download="双图批量拆分.psd">下载双图六层 PSD</a>
         <a class="sub" data-dl="inputs" href="showcase/batch-inputs.zip" download="两张输入图和底图.zip">下载输入图和底图</a>
@@ -115,8 +115,8 @@
     </figure>
   </section>
   <details class="bound repair">
-    <summary>只有一张平面图，怎么补全被挡住的部分？</summary>
-    <p>内置示例已经把书本拆成独立图层。处理自己的平面图时，「提为独立图层并补背景」会让模型推测被遮挡的部分。书脊、文字、细纹可能会变形或发虚，交付前请移开素材，放大检查原位。</p>
+    <summary>补全被遮挡的部分</summary>
+    <p>在自己的照片上选中物件，点击「提为独立图层并补背景」。现在可以单独移动物件，原先被挡住的背景由模型补绘。</p>
     <p>安装 <a href="https://github.com/JiangZhiliang-ai/LayerLab/blob/main/LayerLab/README.md#可选权重">SegRefiner 和 PCNet</a> 后，在家居图组里选中书本，打开「图层精修 → 补全被挡部分」，对比基础补全和单图深修。右图的橙色区域是模型推测的内容。确认后只改动书本这一层，标色不会写入文件。</p>
     <img src="showcase/repair.png" loading="lazy" width="1400" height="900" alt="书本的基础补全和单图深修对照，右图用橙色标出了摆件原先挡住的部分">
   </details>
@@ -124,7 +124,7 @@
     <div class="bound">
       <h2>用自己的图试试</h2>
       <div>
-        <p>在电脑上安装 LayerLab，就可以处理自己的图片。源码包不含模型，首次安装需要联网下载。按层数拆图使用主工作台，点选提取、补背景和 PSD 导出还需配置本地精修服务。</p>
+        <p>在电脑上安装主工作台并下载模型，就能导入自己的图片，按层数拆分。要点选物件、补绘背景或导出分层 PSD，请同时配置本地精修服务。</p>
         <div class="textlinks">
           <a class="download" href="https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip">下载源码 ZIP</a>
           <a href="https://github.com/JiangZhiliang-ai/LayerLab#安装与使用" target="_blank" rel="noopener noreferrer">主工作台安装说明</a>
