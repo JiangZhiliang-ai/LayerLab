@@ -19,6 +19,16 @@ FILES = (
     "LayerLab/.gitignore", "LayerLab/README.md", "LayerLab/打开分层工作台.command",
     "LayerLab/package.json", "LayerLab/package-lock.json", "LayerLab/requirements.in",
     "LayerLab/requirements.lock", "tools/package_source.py",
+    "docs/.nojekyll", "docs/index.html", "docs/showcase.css", "docs/showcase.js",
+    # Only the public examples are distributed. Never collect design drafts or exports.
+    "docs/showcase/background.png", "docs/showcase/batch.png", "docs/showcase/batch.psd",
+    "docs/showcase/cat.png", "docs/showcase/figurine.png", "docs/showcase/final.png",
+    "docs/showcase/final.psd", "docs/showcase/flow.gif", "docs/showcase/journey.gif",
+    "docs/showcase/layers.gif", "docs/showcase/light.gif", "docs/showcase/opening.png",
+    "docs/showcase/plain.png", "docs/showcase/queue.png", "docs/showcase/relations.png",
+    "docs/showcase/repair.png",
+    "docs/showcase/sea.png", "docs/showcase/select.gif", "docs/showcase/shadow.png",
+    "docs/showcase/studio-icon.png",
 )
 TYPES = {
     "app": ".py .json",

@@ -74,6 +74,40 @@ def foreground_blockers(pic, depth, items, spare):
     return extra
 
 
+def _reserve_front(pic, depth, items, overflow):
+    """Surface one well-supported occluder without deleting a previous choice."""
+    if not overflow or depth is None:
+        return items
+    # Don't reorder a set that already needs conflict resolution.
+    masks = [a['mask'] for a in items]
+    if not visible_masks(masks):
+        return items
+    union = np.logical_or.reduce(masks)
+    for candidate in sorted(foreground_blockers(pic, depth, items, 3),
+                            key=lambda a: -a['z']):
+        # The candidate has to be in front of the whole set. Existing pixels
+        # stay with their owners, even if a replacement will not be checked.
+        if candidate['z'] < items[0]['z'] + .065:
+            continue
+        mask = candidate['mask'] & ~union
+        if mask.sum() < .88 * candidate['mask'].sum():
+            continue
+        box = Image.fromarray(mask).getbbox()
+        x,y,r,b = box
+        for name,(l,t,u,v) in overflow:
+            common = max(0,min(u,r)-max(l,x)) * max(0,min(v,b)-max(t,y))
+            if common < .70*((r-x)*(b-y)+(u-l)*(v-t)-common):
+                continue
+            # Trade only a distant, smaller example of this same category.
+            # The standby mask remains selectable and protects the background.
+            for i in range(len(items)-1, -1, -1):
+                old = items[i]
+                if old['name']==name and old['mask'].sum() < mask.sum():
+                    front = dict(candidate, name=name, mask=mask, box=box)
+                    return [front, *items[:i], dict(old, standby=True), *items[i+1:]]
+    return items
+
+
 @lru_cache(4)
 def locate(key, budget, *, editor=False):
     """Use independent instance evidence only when multiple silhouettes are reliable."""
@@ -81,6 +115,9 @@ def locate(key, budget, *, editor=False):
     pic = photo(key)
     try:
         depth = depth_map(pic.rgb)
+    except FileNotFoundError:
+        logging.info('Optional depth weights not installed, using visible overlap')
+        depth = None
     except Exception:
         logging.exception('Depth unavailable, using visible overlap')
         depth = None
@@ -88,7 +125,8 @@ def locate(key, budget, *, editor=False):
     try:
         from detector import subjects
         # Keep the full set to tell an unrequested object from a missing part.
-        items = subjects(pic, depth, 8, editor=editor)
+        overflow = []
+        items = subjects(pic, depth, 8, editor=editor, overflow=overflow)
         if items:
             total = np.sum([a['mask'] for a in items], axis=0, dtype=np.uint8)
             for a in items:
@@ -97,6 +135,10 @@ def locate(key, budget, *, editor=False):
         if items and len(items) < budget:
             extra = foreground_blockers(pic, depth, items, budget-len(items))
             items = sorted(extra, key=lambda a: -a['z']) + items
+        elif editor and len(items)==budget==8:
+            items = _reserve_front(pic, depth, items, overflow)
+    except FileNotFoundError:
+        logging.info('Optional detector weights not installed, using proposal masks')
     except Exception:
         logging.exception('Optional whole-object pass unavailable')
     return depth, items

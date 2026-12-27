@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="/studio-icon.png?v=prism1" />
     <link rel="apple-touch-icon" href="/studio-icon.png?v=prism1" />
     <script src="/theme.js?v=prism1"></script>
-    <link rel="stylesheet" href="/studio.css?v=parts1" />
+    <link rel="stylesheet" href="/studio.css?v=single8" />
     <link rel="stylesheet" href="/fusion.css?v=coop2" />
     <link rel="stylesheet" href="/relations.css" />
     <link rel="stylesheet" href="/desk.css?v=violet-mark2" />
@@ -17,7 +17,8 @@
     <link rel="stylesheet" href="/patch-layer.css?v=3" />
     <link rel="stylesheet" href="/violet.css?v=1" />
     <link rel="stylesheet" href="/prism.css?v=4" />
-    <script type="module" src="/studio.js?v=parts1"></script>
+    <link rel="stylesheet" href="/saved-rear.css?v=4" />
+    <script type="module" src="/studio.js?v=detail11-rear4-models1"></script>
   </head>
   <body>
     <main id="studio" aria-label="LayerLab">
@@ -165,6 +166,7 @@
   <div id="r-targets"></div>
   <div id="r-focus" hidden>
     <button id="r-patch" class="cta" type="button" hidden>局部修复</button>
+    <button id="r-saved-rear" class="wide" type="button" hidden>补全被挡部分</button>
     <button id="r-local" class="wide" type="button">画笔精修 · 保护与重补</button>
     <div class="r-row"><button id="r-scan">自动识别</button><button id="r-clear">清除选区</button></div>
     <button id="r-classic" class="wide" type="button" hidden title="保留当前画布，替换候选列表">用旧版重新识别</button>
@@ -180,6 +182,7 @@
       <div id="r-pair-tools">
         <label id="r-seg-wrap" hidden><input type="checkbox" id="r-seg">轮廓精修 · SegRefiner</label>
         <button type="button" class="wide border" id="r-pair" hidden>框选后方物体 · 遮挡补全</button>
+        <button type="button" class="wide border" id="r-part-start" hidden>随身物件单独成层</button>
         <label id="r-pair-options" hidden>后层对比
           <select id="r-pair-mode" aria-label="后层对比">
             <option value="visible">仅可见部分 · SAM 2</option>
@@ -201,6 +204,23 @@
             <button type="button" id="r-part-box" aria-pressed="false">框选配件</button>
             <button type="button" id="r-part-auto">自动找配件</button>
           </div>
+        </div>
+        <label id="r-bridge-wrap" hidden><input id="r-bridge" type="checkbox">大面积遮挡 · 结构与材质续接</label>
+        <div id="r-detail" hidden>
+          <div class="detail-heading">后层细节
+            <button type="button" id="r-solo" aria-pressed="false">只看后层</button>
+            <button type="button" id="r-evidence" aria-pressed="false" hidden>查看来源</button>
+          </div>
+          <div class="detail-options" role="group" aria-label="后层细节">
+            <button type="button" id="r-base-detail">原结果</button>
+            <button type="button" id="r-single-detail">单图修复</button>
+            <button type="button" id="r-deep-detail" title="对照场景和物体材质，推测被挡住的部分">单图深修</button>
+            <button type="button" id="r-ref-detail">用参考图</button>
+          </div>
+          <input type="file" hidden id="r-reference" accept="image/png,image/webp" aria-label="选择同物件的透明图层">
+          <select id="r-canvas-ref" aria-label="从画布选择同物件的参考层" hidden></select>
+          <button type="button" id="r-change-ref" hidden>更换参考图</button>
+          <small id="r-detail-info" role="status"></small>
         </div>
         <label id="r-contact-wrap" hidden><input id="r-contact" type="checkbox" checked>清理接触阴影</label>
         <small id="r-model-note" role="status" hidden></small>

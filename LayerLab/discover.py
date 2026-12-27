@@ -121,18 +121,43 @@ VOCAB="""台灯|a table lamp
 def unit(v):
     return v/np.maximum(np.linalg.norm(v,axis=1,keepdims=True),1e-8)
 
+# Xenova/clip-vit-base-patch32 at 6b7c523703ae26e39be4b03774966f8571c7f523.
+# Keep the published LFS hashes here so a new install needs no separate API call.
+_CLIP_SHA256 = {
+    "text": "73baab855d406190da9faa498cfedf65f15cf309f4cc7385b7b032e6d08e5c3a",
+    "vision": "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299",
+}
+
+def _clip_path(root, kind):
+    name = kind + '_model_quantized.onnx'
+    # Earlier installations flattened the Hub's onnx directory.
+    file = root/name
+    if not file.is_file():
+        file = root/'onnx'/name
+    if not file.is_file():
+        raise ValueError('缺少 CLIP 识别模型，请按精修服务配置下载完整文件')
+    expected = _CLIP_SHA256[kind]
+    with file.open('rb') as fd:
+        actual = hashlib.file_digest(fd, 'sha256').hexdigest()
+    if actual != expected:
+        # Preserve support for an explicitly installed alternate local revision.
+        meta = root/'source.json'
+        entries = json.loads(meta.read_text()).get('siblings', []) if meta.is_file() else []
+        if not any(f.get('rfilename')=='onnx/'+name and f.get('lfs',{}).get('sha256')==actual
+                   for f in entries):
+            raise ValueError('识别模型校验失败')
+    return file
+
 @lru_cache(1)
 def _clip_models():
     import onnxruntime as ort
     root=MODELS/'clip'
-    meta=json.loads((root/'source.json').read_text())
+    if not (root/'tokenizer.json').is_file():
+        raise ValueError('缺少 CLIP 分词文件，请按精修服务配置下载 tokenizer.json')
     opts=ort.SessionOptions()
     opts.intra_op_num_threads=4
     def make(kind):
-        file=root/(kind+'_model_quantized.onnx')
-        entry=next(f for f in meta['siblings'] if f['rfilename']=='onnx/'+file.name)
-        with file.open('rb') as fd:
-            if hashlib.file_digest(fd,'sha256').hexdigest()!=entry['lfs']['sha256']:raise ValueError('识别模型校验失败')
+        file=_clip_path(root,kind)
         return ort.InferenceSession(str(file),opts,providers=['CPUExecutionProvider'])
     return make('vision'),make('text'),root
 
@@ -306,7 +331,7 @@ def object_choices(src, *, expanded=False):
         tile.putalpha(matte.crop(box))
         tile.thumbnail((220,175))
         full=[round(c*scale) for c,scale in zip(box,(w/thumb.width,h/thumb.height)*2)]
-        rows.append(dict(name=f"{item['name']} {i}",box=full,checked=True,
+        rows.append(dict(name=f"{item['name']} {i}",box=full,checked=not item.get('standby'),
                          thumb=store(tile),instance=store(matte)))
     # Keep unrelated objects available for manual selection, but don't
     # offer an ear, face or leg as another default subject.

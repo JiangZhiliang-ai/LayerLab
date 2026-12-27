@@ -5,6 +5,7 @@ import {bindPhotos} from "./multiphoto.js?v=lab4"
 import {bounds, uid} from "./board.js"
 import {selectedScene} from "./scenes.js"
 import {request} from "./projects.js"
+import {bindSavedRear} from "./saved-rear.js?v=4-note1"
 
 const $ = id => document.getElementById(id)
 async function api(route, body) {
@@ -126,6 +127,13 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
   })
   const active=()=>!$("refine").hidden
   const selected=()=>board.items.length===1?board.items[0]:null
+  const showSavedRear=bindSavedRear({board,api,persist,url,checkpoint,changed,status,states,selected,choose})
+  r("img").addEventListener("load",()=>{if(active())board.draw()})
+  const grid=document.createElement("canvas")
+  grid.width=grid.height=20
+  const tile=grid.getContext("2d")
+  tile.fillStyle="#edf0f4";tile.fillRect(0,0,20,20)
+  tile.fillStyle="#d7dce3";tile.fillRect(0,0,10,10);tile.fillRect(10,10,10,10)
   function state(o){
     const key=[o.src,o.w,o.h,o.angle,o.flipX,o.flipY,o.crop].join()
     if(states.get(o)?.key!==key) states.set(o,{key,points:[],variant:0})
@@ -155,9 +163,9 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     }
     r("batch").hidden=!s.choices?.length
   }
-  let alternative=false,segReady=false,pcReady=false
+  let alternative=false,segReady=false,pcReady=false,modelsChecked=false
   api("health").then(data=>{alternative=data.detailMatte===true
-    segReady=data.segRefiner===true;pcReady=data.pcNet===true
+    segReady=data.segRefiner===true;pcReady=data.pcNet===true;modelsChecked=true
     for(const option of r("pair-mode").options){
       if(["both","seg","hybrid","restore","parts"].includes(option.value))option.disabled=!segReady
     }
@@ -168,6 +176,11 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     if(key!==targets||renderedDoc!==board.doc){
       renderedDoc=board.doc
       targets=key
+      const refs=all.filter(a=>a!==o&&a.src&&!a.pending&&!a.shadowOf)
+      const menu=r("canvas-ref")
+      menu.hidden=!refs.length
+      menu.replaceChildren(new Option("从画布选择同物件参考层…",""),
+        ...refs.map(a=>new Option(a.name,a.id)))
       renderGroups()
       r("targets").replaceChildren(...all.map(a=>{
         const b=btn("",()=>board.select([a.id]),a.src)
@@ -190,7 +203,8 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
         r("color").value=o.lighting.amount;r("alpha").value=o.lighting.opacity;r("direction").value=o.lighting.direction
       }
     }
-    const src=s.draft?url(s.draft.id):o.src
+    const map=s.pair?.showSource&&!s.pair.pickPart&&s.draft?.detail?.mapId
+    const src=s.draft?url(map||s.draft.id):o.src
     if(r("img").getAttribute("src")!==src)r("img").src=src
     r("engineRow").hidden=!s.draft&&tool!=="touch"
     r("selection").hidden=!s.draft
@@ -210,6 +224,15 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     r("patch").hidden=!canPatch(o,board)
     r("patch").disabled=!!s.running
     r("local").disabled=!!(o.shadowOf||o.lightBase||s.running)
+    showSavedRear(o,s)
+    const rearButton=r("saved-rear")
+    if(!rearButton.hidden){
+      const missing=[!segReady&&"SegRefiner",!pcReady&&"PCNet"].filter(Boolean)
+      const unavailable=modelsChecked&&missing.length>0
+      rearButton.disabled=rearButton.disabled||unavailable
+      rearButton.textContent=unavailable?"补全需安装 "+missing.join(" 和 "):"补全被挡部分"
+      rearButton.title=unavailable?"请按精修服务文档的「可选权重」配置模型，完成后刷新页面。":""
+    }
     r("source").hidden=!o.originalSrc
     r("unlight").hidden=!o.lightBase
     r("light").disabled=!!o.shadowOf||!!s.running
@@ -220,6 +243,8 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     if(!s.running)r("seg").checked=!!result?.segRefiner
     r("pair").hidden=!pcReady
     r("pair").disabled=!!s.running
+    r("part-start").hidden=!pcReady||!segReady||!!pair
+    r("part-start").disabled=!!s.running
     r("pair").textContent=pair?"返回前景选区":"框选后方物体 · 遮挡补全"
     r("pair-options").hidden=!pair
     const parts=pair?.mode==="parts", part=parts&&result?.accessory
@@ -233,6 +258,10 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     r("part-box").textContent=pair?.pickPart?"取消框选配件":"框选配件"
     r("part-box").setAttribute("aria-pressed",String(!!pair?.pickPart))
     r("contact-wrap").hidden=!parts&&pair?.mode!=="restore"
+    r("bridge-wrap").hidden=r("contact-wrap").hidden
+    r("bridge").disabled=!!s.running||!!pair?.pickPart
+    r("bridge").checked=!!pair?.bridge
+    renderDetail(pair,result,s)
     r("contact").checked=pair?.contact!==false
     r("contact").disabled=!!s.running
     r("pair-mode").disabled=!!s.running
@@ -254,7 +283,13 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
       if(pair.box&&result?.pcNet){
         const pc=result.pcNet
         if(["restore","parts"].includes(result.pairMode)){
-          label+=result.restoration.fallback?"选区较大，已沿用协同结果。":"纹理续接 "+result.restoration.repainted+" 像素。"
+          if(result.combined===0){
+            label="未找到可补全的缺口。请核对前后顺序，重新框住后方物体露出的部分。"
+          }else if(result.detail){
+            label=""
+          }else if(result.bridge){
+            label+=result.bridge.changed?"已续接遮挡区域，取消勾选可对比。隐藏部分为推测。":"未找到足够的结构依据，保留原结果。"
+          }else label+=result.restoration.fallback?"选区较大，已沿用协同结果。":"纹理续接 "+result.restoration.repainted+" 像素。"
           if(pair.contact!==false)label+="拆分时尝试清理接触阴影，物体下方有深色物件时建议关闭。"
         }else label+=result.pairMode==="hybrid"?"协同推测补全 "+result.combined+" 像素，请检查边界。":pc.content?"推测补全 "+pc.hidden+" 像素，请检查轮廓。":"没有可信的补全区域，保留可见部分。"
         if(pc.order==="reverse")label+="模型推断顺序相反，请核对前后层。"
@@ -282,10 +317,23 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.lineWidth=2/z;ctx.strokeStyle=board.theme.accent
     if(s.draft){
       const l=s.draft
-      if(r("img").naturalWidth){ctx.globalAlpha=.62;ctx.drawImage(r("img"),l.x/s.sx,l.y/s.sy,l.w/s.sx,l.h/s.sy);ctx.globalAlpha=1}
+      const solo=s.pair?.solo&&!s.pair.pickPart&&l.pairMode===s.pair.mode
+      if(solo){
+        ctx.save();ctx.scale(1/z,1/z)
+        ctx.fillStyle=swatch%4?r("preview").style.backgroundColor:ctx.createPattern(grid,"repeat")
+        const b=bounds([o])
+        ctx.fillRect(0,0,b.w*z,b.h*z)
+        ctx.restore()
+      }
+      const img=r("img")
+      if(img.complete&&img.naturalWidth){
+        ctx.globalAlpha=solo||s.pair?.showSource?1:.62
+        ctx.drawImage(img,l.x/s.sx,l.y/s.sy,l.w/s.sx,l.h/s.sy)
+        ctx.globalAlpha=1
+      }
       ctx.strokeRect(l.x/s.sx,l.y/s.sy,l.w/s.sx,l.h/s.sy)
     }
-    for(const [x,y,add] of s.points){
+    for(const [x,y,add] of s.pair?.solo?[]:s.points){
       ctx.beginPath();ctx.arc(x,y,5/z,0,7);ctx.fillStyle=add?board.theme.accent:"#ec583d";ctx.fill()
     }
     if(drag?.o===o){
@@ -368,7 +416,7 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     return {id:uid(),name:l.name,maskOriginal:l.maskOriginal,asset:a.id,src:a.url,w:a.width,h:a.height,crop:[0,0,a.width,a.height]}
   }
   async function replace(o,back,front,check,insert){
-    const base=await object({...back,name:o.name})
+    const base=await object({...back,name:front[0]?.pairMode==="parts"?"背景":o.name})
     const layers=await Promise.all(front.map(object))
     const resolved=await check()
     if(resolved){
@@ -467,7 +515,9 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     if(s.draft&&!s.running&&!s.pair)
       segment(o,{box:s.box,points:s.points,variant:s.variant,segRefiner:r("seg").checked})
   }
-  r("pair").onclick=()=>{
+  r("pair").onclick=()=>togglePair("sequential")
+  r("part-start").onclick=()=>togglePair("parts")
+  function togglePair(mode){
     const o=selected()
     if(!o)return
     const s=state(o)
@@ -476,7 +526,7 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
       s.draft=s.pair.front
       delete s.pair
     }else{
-      s.pair={front:s.draft,mode:"sequential",choices:new Map()}
+      s.pair={front:s.draft,mode,choices:new Map()}
     }
     s.message="";displayed=null;choose("box")
   }
@@ -502,8 +552,10 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
       const pair=s.pair
       const native=b=>b?.map((v,i)=>Math.round(v*(i%2?s.sy:s.sx)))
       const accessoryBox=mode==="parts"?native(pair.accessoryBox):undefined
-      const key=JSON.stringify([box,mode,accessoryBox])
-      const same=pair.box===box, title=same?pair.title||s.draft.name:null
+      const bridge=pair.bridge&&["restore","parts"].includes(mode)?true:undefined
+      const key=JSON.stringify([box,mode,accessoryBox,bridge])
+      const partName=pair.box===box&&s.draft.accessory?.name
+      const same=pair.box===box, title=same?pair.title||(s.draft.pairMode?s.draft.name:null):null
       if(mode==="parts"){
         // Never allow committing a previous preview after a failed part selection.
         pair.mode=mode;pair.box=box;pair.title=title;s.draft=pair.front
@@ -511,15 +563,149 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
       }
       const result=pair.choices.get(key)||await api("segment",{
         src:s.src,action:"behind",pairMode:mode,front:pair.front,
-        box:native(box),accessoryBox})
+        box:native(box),accessoryBox,bridge})
       check()
       if(pair!==s.pair)return
       if(!same)pair.choices.clear()
       if(title)result.name=title
+      if(partName&&result.accessory&&pair.lastPart===result.accessory.id)result.accessory.name=partName
+      pair.lastPart=result.accessory?.id
       pair.title=null
       pair.choices.set(key,result);pair.box=box;pair.mode=mode
+      pair.versions={base:result}
+      pair.showSource=false
+      pair.solo=undefined
+      pair.refName=null
       s.draft=result
     })
+  }
+  function renderDetail(pair,result,s){
+    const available=pair?.box&&["restore","parts"].includes(pair.mode)&&
+      pair.mode===result?.pairMode&&result.visibleRef&&result.combined>0&&!pair.pickPart
+    r("detail").hidden=!available
+    if(!available)return
+    const info=result.detail
+    for(const [key,id] of [["base","base-detail"],["single","single-detail"],["deep","deep-detail"],["reference","ref-detail"]]){
+      r(id).disabled=!!s.running
+      r(id).setAttribute("aria-pressed",String((info?.kind||"base")===key))
+    }
+    r("evidence").hidden=!info
+    r("solo").setAttribute("aria-pressed",String(!!pair.solo))
+    r("solo").textContent=pair.solo?"叠回原图":"只看后层"
+    r("canvas-ref").disabled=r("solo").disabled=!!s.running
+    r("evidence").disabled=r("change-ref").disabled=!!s.running
+    r("evidence").setAttribute("aria-pressed",String(!!pair.showSource))
+    r("evidence").textContent=pair.showSource?"看实际效果":"查看来源"
+    r("change-ref").hidden=!pair.versions?.reference
+    let note="单图修复处理接缝，单图深修会对照场景和材质。要核对遮住的文字和图案，请用同一物件的透明参考图。"
+    if(info){
+      if(info.kind==="reference"){
+        const mode=info.localMatches?"局部对齐 · ":""
+        note=mode+"参考图 "+pair.refName+" · 借用 "+info.used+" 像素，另有 "+info.predicted+" 像素为推测。"
+        note+=info.localMatches?"请放大核对细杆、反光和文字。":"请核对文字和图案。"
+      }else if(info.kind==="deep"){
+        note=info.views===2?"已对照场景和物体材质。":info.protected==="smooth"?"保留平滑表面的原有明暗。":"可见细节不足，沿用单图修复。"
+        if(info.dual)note+="已按两侧颜色区分材质，请核对交界处。"
+        if(info.cornerClipped)note+="已按两条可见直边校正拐角，点「只看后层」核对轮廓。"
+        else if(info.removed)note+="已收紧推测轮廓，请核对边缘。"
+        else if(info.cropProtected)note+="已保留靠近裁切边的轮廓，点「只看后层」核对拐角。"
+        if(info.planeAdded)note+="已沿可见直边补缺口，请核对拐角。"
+        if(info.surfaceTone)note+="已按缺口周围的原色校正偏色。"
+        else if(info.toneLimited)note+="已限制窄区域的明暗变化。"
+        note+=info.disputed?"点「查看来源」检查推测分歧。":"遮挡部分仍为推测。"
+      }else if(!info.changed){
+        note="可见依据不足，保留原结果。"
+      }else if(info.linear){
+        note="检测到规则线条，已保留原有结构并修整接缝。隐藏的字样和图案仍需参考图。"
+      }else if(info.trimmed||info.added){
+        note="已调整材质与推测轮廓。请核对边缘和缺口。"
+      }else{
+        note="已调整材质和接缝，隐藏细节为推测。"
+      }
+      if(pair.showSource){
+        note="原色为可见区域，橙色为推测"+(info.disputed?"，玫红为两次推测分歧较大的区域":"")+(info.used?"，青色来自参考图":"")+"。"
+        if(info.kind==="deep"&&info.views===2)note+="两次推测一致也可能出错。"
+        note+="标色不写入图层。"
+      }
+    }
+    if(info?.measured&&!pair.showSource)note+=" 补回漏选的原图像素 "+info.measured+" 个。"
+    r("detail-info").textContent=s.message&&!s.running?s.message:note
+  }
+  function changeDetail(kind,file,item){
+    const o=selected(),pair=o&&state(o).pair
+    if(!pair?.versions||!pair.box||pair.pickPart||state(o).running)return
+    return run(o,async(s,check)=>{
+      const versions=pair.versions,base=versions.base,prev=s.draft
+      let result=file||item?null:versions[kind]
+      if(!result){
+        if(kind==="reference"&&!file&&!item)throw Error("请选择同一物件的参考图。")
+        if(file&&file.size>50000000)throw Error("参考图需小于 50 MB。")
+        const reference=item?await nativeSource(board,item,{}):file?(await api("upload",file)).source:undefined
+        check()
+        if(s.pair!==pair||pair.versions!==versions)return
+        const deep=kind==="deep"
+        if(deep)r("detail-info").textContent="正在对照场景和物体材质，可切换到其他图片。"
+        result=await api("segment",{src:s.src,action:"material_detail",layer:base,front:pair.front,reference,...(deep?{deep:true}:{})})
+        check()
+        if(s.pair!==pair||pair.versions!==versions)return
+        if(deep&&result.detail?.kind!=="deep")throw Error("服务尚未加载单图深修，当前预览已保留。")
+        versions[kind]=result
+        if(file||item)pair.refName=(file||item).name
+      }
+      result.name=prev.name
+      if(result.accessory&&prev.accessory)result.accessory.name=prev.accessory.name
+      pair.showSource=false
+      pair.solo??=true
+      s.draft=result
+    })
+  }
+  function pickReference(){
+    const o=selected(),pair=o&&state(o).pair, input=r("reference")
+    if(!pair?.versions||state(o).running||pair.pickPart)return
+    const versions=pair.versions
+    input.value=""
+    input.onchange=()=>{
+      const file=input.files[0]
+      if(file&&selected()===o&&state(o).pair===pair&&pair.versions===versions)changeDetail("reference",file)
+    }
+    input.click()
+  }
+  r("single-detail").onclick=()=>changeDetail("single")
+  r("deep-detail").onclick=()=>changeDetail("deep")
+  r("base-detail").onclick=()=>changeDetail("base")
+  r("ref-detail").onclick=()=>{
+    const o=selected()
+    if(o&&state(o).pair?.versions?.reference)return changeDetail("reference")
+    pickReference()
+  }
+  r("change-ref").onclick=pickReference
+  r("canvas-ref").onchange=e=>{
+    const item=board.doc.objects.find(a=>a.id===e.target.value)
+    e.target.value=""
+    if(item&&item!==selected()&&!item.pending)changeDetail("reference",null,item)
+  }
+  r("solo").onclick=()=>{
+    const o=selected(),s=o&&state(o)
+    if(!s?.pair?.versions||s.running||s.pair.pickPart)return
+    s.pair.solo=!s.pair.solo;s.pair.showSource=false
+    board.draw()
+  }
+  r("evidence").onclick=()=>{
+    const o=selected(),s=o&&state(o)
+    if(!s?.pair||!s.draft?.detail||s.running)return
+    s.pair.showSource=!s.pair.showSource
+    if(s.pair.showSource)s.pair.solo=true
+    board.draw()
+  }
+  r("bridge").onchange=async()=>{
+    const o=selected(), pair=o&&state(o).pair
+    if(!pair||state(o).running||pair.pickPart)return
+    const previous=pair.bridge
+    pair.bridge=r("bridge").checked
+    if(pair.box&&!await pairPreview(o,pair.box,pair.mode)){
+      pair.bridge=previous
+      board.draw()
+    }
   }
   r("contact").onchange=()=>{
     const o=selected(), pair=o&&state(o).pair
@@ -572,7 +758,10 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     if(s.draft)s.draft.name=name
     else{checkpoint();o.name=name;changed()}
   }
-  r("bg").onclick=()=>r("preview").style.background=["","#222","white","#63e590"][++swatch%4]
+  r("bg").onclick=()=>{
+    r("preview").style.background=["","#222","white","#63e590"][++swatch%4]
+    board.draw()
+  }
   const key="layerlab.library.v1",shelf=()=>JSON.parse(localStorage.getItem(key)||"[]")
   const material=(o,s)=>s.draft||{id:s.src,name:o.name}
   r("png").onclick=()=>{const o=selected();run(o,async s=>{const a=material(o,s);download(url(a.id),filename(a.name))})}

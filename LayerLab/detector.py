@@ -43,7 +43,8 @@ EDITOR_LABELS = {
 }
 
 
-def subjects(pic,depth,limit,*,editor=False):
+def subjects(pic,depth,limit,*,editor=False,overflow=None):
+    """Optionally retain overflow boxes for a second source of silhouette evidence."""
     import numpy as np
     names={'person':'人物','dog':'狗','cat':'猫','bird':'鸟','bottle':'瓶子','horse':'动物',
            'motorcycle':'摩托车','bicycle':'自行车','car':'汽车','sheep':'羊','cow':'牛','elephant':'大象'}
@@ -54,7 +55,7 @@ def subjects(pic,depth,limit,*,editor=False):
     if editor:
         # Keep established high-confidence selections ahead of new candidates.
         detections = sorted(detections, key=lambda a: (a[0] in EDITOR_LABELS or a[1]<.9, -a[1]))
-    for label,confidence,box in detections:
+    for index,(label,confidence,box) in enumerate(detections):
         x,y,r,b=box
         if label not in names or confidence < (.82 if editor else .9):continue
         if (r-x)*(b-y)<(.018 if editor else .024)*w*h:continue
@@ -73,5 +74,9 @@ def subjects(pic,depth,limit,*,editor=False):
             if confidence < .9 and area < .018*w*h:continue
         if any((a['mask']&mask).sum()>.42*min(area,a['mask'].sum()) for a in keep):continue
         keep.append(dict(name=names[label],box=box,mask=mask,z=float(np.median(depth[mask])) if depth is not None else .5))
-        if len(keep)==limit:break
+        if len(keep)==limit:
+            if editor and overflow is not None:
+                overflow.extend((names[k],rect) for k,score,rect in detections[index+1:]
+                                if k in names and score>=.9)
+            break
     return sorted(keep,key=lambda a:-a['z']) if len(keep)>=2 else []

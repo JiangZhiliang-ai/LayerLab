@@ -27,11 +27,23 @@ def run(route,d):
         return batch(d['src'],d['source'],d.get('covered'),d['indices'],whole=True,
                      expanded=d.get('expanded') is True, expected=d.get('expected'))
     if route=='/api/light':return lighting(d['src'],d['layer'],d.get('amount',65),d.get('opacity',55),d.get('direction','auto'))
+    if route=='/api/segment' and d.get('action')=='saved_pairs':
+        from saved_rear import rank_pairs
+        return rank_pairs(d)
+    if route=='/api/segment' and d.get('action')=='saved_swatch':
+        from saved_rear import resample
+        return resample(d)
+    if route=='/api/segment' and d.get('action')=='saved_rear':
+        from saved_rear import preview
+        return preview(d)
+    if route=='/api/segment' and d.get('action')=='material_detail':
+        from texture_detail import refine
+        return refine(d)
     if route=='/api/segment' and d.get('action')=='behind':
         if d['pairMode']=='parts':
             from accessories import split
-            return split(d['src'],d['front'],d['box'],d.get('accessoryBox'))
-        return precision_models.behind(d['src'],d['front'],d['box'],d['pairMode'])
+            return split(d['src'],d['front'],d['box'],d.get('accessoryBox'),bridge=d.get('bridge') is True)
+        return precision_models.behind(d['src'],d['front'],d['box'],d['pairMode'],bridge=d.get('bridge') is True)
     if route=='/api/repair' and d.get('action')=='pair':
         return precision_models.remove_pair(d['src'],d['front'],d['layer'],d.get('margin',10),
                                            d.get('texture') is True,d.get('engine','lama'),

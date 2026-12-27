@@ -1,13 +1,13 @@
 import {scenes,selectedScene} from "./scenes.js"
 import {bindMotion} from "./motion.js"
 import {bindRelations} from "./relations.js"
-import { bindPrecision } from "./precision.js?v=parts1"
+import { bindPrecision } from "./precision.js?v=detail11-rear4-models1"
 import { bindLayerOrder } from "./layer-order.js"
 import { Board, bounds, mac, newDocument, pngSize, uid } from "./board.js"
 import { normalizedAngle, resizedLayer } from "./layer-geometry.js"
 import { CanvasStore, copyProject, createProject, request } from "./projects.js"
 import { layerCountError, requestedLayers, splitCount, Splits } from "./splits.js?v=lab4"
-import { LayerPicker } from "./layer-picker.js"
+import { LayerPicker } from "./layer-picker.js?v=frame2"
 import { groupSelection, remapCopies, separateLegacyCopies } from "./source-groups.js"
 
 const $ = (id) => document.getElementById(id)
@@ -308,7 +308,7 @@ function renderList() {
   const objects = board.doc.objects
   const {owner,groups,labels}=scenes(objects)
   const key = String(flat)+JSON.stringify(objects.map(o => [owner.get(o).id,o.id, o.name, o.hidden, o.flipX, o.flipY, o.angle,
-    o.pending, !!board.images.get(o.src)?.im.naturalWidth]))
+    o.src, o.crop, o.w, o.h, o.pending, !!board.images.get(o.src)?.im.complete]))
   const list = $("layers")
   if (listKey !== key || objects.some((o,i) => o !== listObjects[i])) {
     listObjects = [...objects]

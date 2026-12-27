@@ -60,6 +60,9 @@ class Studio:
     def route(self, route):
         req = route.request
         path = urlsplit(req.url).path
+        if path == '/precision/api/health' and req.method == 'GET':
+            return route.fulfill(json=dict(app='LayerLab',version=3,detailMatte=False,
+                                           segRefiner=False,pcNet=False))
         if path == '/studio/health':
             return route.fulfill(json=dict(device='mock', speeds=['exact', 'fast']))
         if path == '/studio/canvases':

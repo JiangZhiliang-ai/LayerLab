@@ -29,6 +29,9 @@ def test_split_and_export(browser):
     def route(r):
         req = r.request
         path = urlsplit(req.url).path
+        if path == "/precision/api/health" and req.method == "GET":
+            return r.fulfill(json=dict(app="LayerLab", version=3, detailMatte=False,
+                                       segRefiner=False, pcNet=False))
         if path == "/studio/health":
             return r.fulfill(json=dict(device="test", speeds=["exact", "fast"]))
         if path.startswith("/studio/canvases"):

@@ -213,7 +213,7 @@ def alpha_of(src, layer, size):
     return a
 
 
-def behind(src, front, box, mode, *, separate=False):
+def behind(src, front, box, mode, *, separate=False, bridge=False):
     """Return a detached rear asset; the real canvas is changed only on commit."""
     from workspace import photo, store, repair, segment
     if mode not in ('visible','seg','pc','both','sequential','hybrid','restore'):
@@ -243,12 +243,17 @@ def behind(src, front, box, mode, *, separate=False):
         method.append('SegRefiner')
     hidden = np.zeros_like(visible)
     colors = pic.rgb
+    prior = None
     if mode in ('pc','both','hybrid','restore'):
         start = time.monotonic()
         hidden, info = occluded_region(visible, cover)
         method.append('PCNet-M')
         if hidden.any():
             colors = complete_pixels(pic.rgb,visible,hidden,cover)
+            if mode=='restore' and not separate:
+                # Retain only the occluded prediction. Later geometric passes
+                # can overwrite useful parts of a non-planar object.
+                prior = colors, hidden.copy()
             method.append('PCNet-C')
         info.update(content=bool(hidden.any()), seconds=round(time.monotonic()-start,3))
         details['pcNet'] = info
@@ -265,6 +270,11 @@ def behind(src, front, box, mode, *, separate=False):
             raise ValueError('两次选中的后层不一致，请缩小框选范围或切换单项模式')
         if mode=='restore':
             from material_restore import reject_slivers
+            if separate:
+                from accessories import recover_visible
+                extended = recover_visible(visible,cover,ref,pic.rgb,plate.rgb)
+                details['recovered'] = int((extended & ~visible).sum())
+                visible = extended
             accepted = reject_slivers(visible,cover,ref,pic.rgb,plate.rgb)
             details['excludedSliver'] = int((visible & ~accepted).sum())
             visible = accepted
@@ -292,6 +302,7 @@ def behind(src, front, box, mode, *, separate=False):
         method.append('LaMa + SAM 2')
         if mode=='restore':
             from material_restore import restore_rear
+            details['detailFront'] = [front.get(k) for k in ('id','x','y','footprint','maskOriginal')]
             colors, hidden, details['restoration'] = restore_rear(
                 pic.rgb, visible, hidden, supported, colors, cover, plate.rgb)
             if separate:
@@ -299,11 +310,23 @@ def behind(src, front, box, mode, *, separate=False):
                 visible, hidden, colors, details['ownership'] = clean_rear(
                     visible, hidden, cover, ref, pic.rgb, colors)
                 details['visibleRef'] = store(Image.fromarray(visible).convert('L'))
-            details['combined'] = int(hidden.sum())
             method.append('材质续接')
+            if bridge:
+                from surface_bridge import reconstruct
+                colors,hidden,details['bridge'] = reconstruct(
+                    pic.rgb,visible,hidden,cover,colors,ref,plate.rgb)
+                if details['bridge']['changed']:
+                    method[-1]='结构与材质续接'
+            details['combined'] = int(hidden.sum())
     matte = Image.fromarray(visible | hidden)
     box_out = matte.getbbox()
     obj = colors.crop(box_out).convert('RGBA')
+    if prior and obj.width*obj.height<=2400000 and max(obj.size)<=3072:
+        inferred = prior[0].crop(box_out).convert('RGBA')
+        gate = Image.fromarray(prior[1]).crop(box_out)
+        prediction = Image.new('RGBA',obj.size)
+        prediction.paste(inferred,mask=gate)
+        details['shapePrior'] = store(prediction)
     # No compositing or recolouring outside the inferred portion of the rear layer.
     obj.putalpha(Image.composite(pic.original.getchannel('A').crop(box_out),
                                  Image.new('L',obj.size),matte.crop(box_out)))

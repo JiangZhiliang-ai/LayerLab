@@ -167,7 +167,9 @@ def install_models(mlx=False):
             if verify_file(path, entry, receipt):
                 print("Verified existing file.", flush=True)
                 continue
-        download = ("hf", "download", config["repository"], entry["path"],
+        # The private runtime can supply the CLI even if it is not on the shell's PATH.
+        local_hf = BIN / ("hf.exe" if os.name == "nt" else "hf")
+        download = (local_hf if local_hf.is_file() else "hf", "download", config["repository"], entry["path"],
                     "--revision", config["revision"], "--local-dir", folder)
         print("Downloading " + path.name, flush=True)
         try:

@@ -71,8 +71,8 @@ export class LayerPicker {
   }
   fill(layers) {
     const key = JSON.stringify(layers.map(layer => [
-      layer.id, layer.w, layer.h, layer.angle, layer.flipX, layer.flipY,
-      !!this.board.images.get(layer.src)?.im.naturalWidth,
+      layer.id, layer.src, layer.crop, layer.name, layer.w, layer.h, layer.angle, layer.flipX, layer.flipY,
+      !!this.board.images.get(layer.src)?.im.complete,
     ]))
     if (key !== this.panelKey) {
       this.panelKey = key
@@ -117,6 +117,12 @@ export class LayerPicker {
     const groups = new Map()
     const {labels,groups:all}=scenes(board.doc.objects)
     if (ready) for (const [base,layers] of all) {
+      // A matching frame title already labels its only picture. In a
+      // comparison sheet a second badge would cover the pixels under review.
+      if (layers.length === 1 && !base.stack && board.doc.frames.some(f =>
+        f.name === base.name && f.members?.length === 1 && f.members[0] === base.id &&
+        f.x <= base.x && f.y <= base.y &&
+        f.x + f.w >= base.x + base.w && f.y + f.h >= base.y + base.h)) continue
       if (!base.hidden && (!isMaterial(base)||base.stack)) groups.set(base.id, layers)
     }
     if (!groups.has(this.open)) this.close()

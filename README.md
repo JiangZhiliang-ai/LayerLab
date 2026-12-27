@@ -1,6 +1,122 @@
-# LayerLab
+<p align="center"><img src="docs/showcase/studio-icon.png" width="64" alt="LayerLab"></p>
+<h1 align="center">LayerLab</h1>
+<p align="center"><strong>一张好图，别只用一次。</strong></p>
+<p align="center">开源的本地 AI 拆图工作台。在无限画布上批量拆图、提取透明素材、补绘背景，导出可编辑的分层 PSD。<br>模型装好后在本机推理，不用上传原图，不消耗云端额度。</p>
+<p align="center"><a href="https://jiangzhiliang-ai.github.io/LayerLab/"><strong>在线拖动示例</strong></a>　·　<a href="https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip">下载源码 ZIP</a>　·　<a href="#安装与使用">安装与使用</a>　·　<a href="LayerLab/README.md#配置精修服务">精修服务配置</a></p>
 
-在同一张无限画布上拆分多张图片，提取透明素材、修补背景、跨图复用，并导出 PNG 或分层 PSD。
+[![从木柜上取出金色猫摆件，拖到海岸照里](docs/showcase/flow.gif)](https://jiangzhiliang-ai.github.io/LayerLab/)
+
+**试着动一动这只猫。** [打开交互演示](https://jiangzhiliang-ai.github.io/LayerLab/)，拖动摆件，关掉投影，调节不透明度。网页提供固定示例，用自己的图片请[安装到本机](#安装与使用)。
+
+## 一次提取，多张图接着用
+
+在「图层精修」里点选猫摆件，检查透明预览，选择「提为独立图层并补背景」。原图和新素材留在同一张画布上。
+
+![点选摆件、检查选区、提取透明图层](docs/showcase/select.gif)
+
+| 家居原图 | 移走摆件后补绘的背景 |
+| :---: | :---: |
+| ![原来的摆件挡住了书脊](app/web/room-study.png) | ![原位补绘后的书脊和桌面](docs/showcase/background.png) |
+
+<details>
+<summary><strong>查看光影融合和投影效果</strong></summary>
+
+把摆件拖到海岸照，选中「光影融合 → 融合到下方图片」。投影是独立图层，可以单独减淡或关闭。
+
+![调色并生成投影的工作台实录](docs/showcase/light.gif)
+
+| 刚拖入海岸照 | 调色、加投影后 |
+| :---: | :---: |
+| ![未加投影的海岸照](docs/showcase/plain.png) | ![添加投影后的合成图](docs/showcase/final.png) |
+
+</details>
+
+[透明摆件 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/cat.png)　·　[合成图 PNG](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.png)　·　[三层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/final.psd)
+
+## 两张图排队拆，交付一份六层 PSD
+
+把家居图和海岸图一起导入，进入「图层精修 → 批量拆图 → 按物件提取」。这个示例启用了深度和目标检测模型，每张图得到两个物件和一层背景。识别结果会随图片和已安装的模型变化。导出整张画布后，六个图层都可以继续编辑。
+
+[![批量拆分后的两组图片，右侧列出六个图层](docs/showcase/batch.png)](https://jiangzhiliang-ai.github.io/LayerLab/#batch)
+
+[查看批量记录](https://jiangzhiliang-ai.github.io/LayerLab/#batch)　·　[下载六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/showcase/batch.psd)
+
+### 被摆件挡住的书脊，怎么补？
+
+配置 [SegRefiner 和 PCNet](LayerLab/README.md#可选权重) 后，在已拆开的图组中选中书本，点击「图层精修 → 补全被挡部分」。对比基础补全和单图深修，再打开「查看来源」。右图的橙色区域由模型推测，标色只在预览中显示。确认后只更新书本图层。
+
+![书脊缺口的基础补全和单图深修对比](docs/showcase/repair.png)
+
+还有同一物件的另一张照片时，可以用透明 PNG 或画布上的图层作参考。文字、商标、细线和隐藏纹理需要对照实物核验。[查看补全方式和限制](LayerLab/README.md#复杂材质与隐藏细节)
+
+## 找回素材的上一个版本
+
+打开「素材关系」，查看摆件来自哪张图、现在用在哪张图。进入「流转记录」，选择「预览恢复 → 恢复此版本」。示例中摆件回到木柜上，其他素材保持原样。
+
+![从流转记录中预览并恢复提取时的版本](docs/showcase/journey.gif)
+
+<details>
+<summary>查看素材关系和恢复范围</summary>
+
+![从家居照中提取摆件并用在海岸照中](docs/showcase/relations.png)
+
+在画布左上角打开「素材关系」，点击「流转记录」。点底部缩略图查看单件素材，或切换到「全部记录」查看本画布的操作，包括已移除的素材。复制或通过素材库带入的已有记录标为「来源」，仅在单件视图中展示。
+
+点击「预览恢复」查看素材当时的外观、位置和尺寸，选择「恢复此版本」会还原该素材及关联投影。删除记录可恢复删除前的素材。恢复后可用 ⌘Z 撤销。旧条目和继承的来源记录若标注「仅记录」，则无法还原。版本依赖本机对应图片文件。
+
+记录随画布保存。旧素材从首次加载时的状态开始，之前未记录的操作无法回溯。移入、移出按操作结束时素材中心下方的可见底图判断。撤销和重做会保留对应的变化记录。
+
+</details>
+
+## 安装与使用
+
+[在线演示](https://jiangzhiliang-ai.github.io/LayerLab/)无需安装。要处理自己的图片，请[下载源码 ZIP](https://github.com/JiangZhiliang-ai/LayerLab/releases/latest/download/LayerLab-source.zip) 并解压，或克隆本仓库。源码包含工作台、精修服务代码和演示文件，不含模型、运行环境或个人项目。
+
+| 你想做什么 | 需要安装什么 |
+| --- | --- |
+| 体验示例、按层数拆分、导出 PNG 或图层 ZIP | 主工作台 |
+| 点选物件、补绘背景、导出分层 PSD | 主工作台和[本地精修服务](LayerLab/README.md#配置精修服务) |
+| 像上面一样批量提取物件 | 除上述两部分外，按精修说明配置 CLIP 识别模型 |
+| 补全已拆分图层中被遮挡的部分 | [SegRefiner 和 PCNet-M、PCNet-C](LayerLab/README.md#可选权重) |
+
+### 1. 安装主工作台
+
+准备 Git、Python 3 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。安装器会创建独立的 Python 3.12 环境。下载模型使用 [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli)，优先使用项目环境中的 `hf`。
+
+主模型约需 **19.24 GB**。使用 macOS 14 或更高版本的 Apple 芯片 Mac 会安装 MLX 版本，主模型约需 **37.63 GB**。两种方案选其一，另需预留引擎、依赖、精修模型和输出空间。首次安装需要联网，模型装好后可在本机处理图片。
+
+在解压后的项目根目录执行。macOS 和 Linux 使用以下命令。
+
+```sh
+cd app
+python3 setup_studio.py
+env/bin/python serve.py --port 8188
+```
+
+Windows 使用以下命令。
+
+```powershell
+cd app
+python setup_studio.py
+.\env\Scripts\python.exe serve.py --port 8188
+```
+
+打开 [本机工作台](http://127.0.0.1:8188/)，选择「体验示例」，保留默认参数，点击「查看示例拆分结果」。这个六层示例使用预置结果。换成自己的图片、修改层数或执行实时拆分时才会运行模型。
+
+<details>
+<summary>查看预置六层示例的操作</summary>
+
+![在图层面板中分别开关摆件、花瓶和台灯](docs/showcase/layers.gif)
+
+</details>
+
+### 2. 配置精修和 PSD 导出
+
+在新的终端窗口回到项目根目录，按照[精修服务配置](LayerLab/README.md#配置精修服务)安装独立依赖和模型。主工作台使用端口 `8188`，精修服务使用 `8196`。完成两部分配置后，macOS 用户也可双击项目根目录的「打开分层工作台.command」启动两个服务。
+
+**第一次拆自己的图**　把两张图片拖到无限画布。进入「图层精修」，点选或框选物件，检查透明预览后提取图层。切到「移动」把它拖到另一张图上。选择「导出文件」保存结果。
+
+动图略去了部分等待时间。实际耗时和效果取决于硬件、模型、图像内容和尺寸。批量任务按队列处理。
 
 ## 功能与运行条件
 
@@ -8,20 +124,12 @@
 | --- | --- | --- |
 | 管理画布 | 多图并排、分组、复制画布、保存与恢复 | 主工作台 |
 | 按层拆图 | 指定层数、描述目标、批量排队、预览与标准模式 | Ming，使用 MLX 或 ComfyUI |
-| 按物件提取 | 点选、框选、排除、物件分离、补背景 | 本地精修服务、SAM 2.1、LaMa |
+| 按物件提取 | 点选、框选、排除、物件分离、补背景 | 本地精修服务、SAM 2.1、LaMa，自动识别另需 CLIP |
 | 辅助识别 | 物件命名、前后关系、目标检测 | CLIP、Depth Anything V2、Faster R-CNN，按功能配置 |
 | 局部编辑 | 修边、遮挡修复、光影调整、跨图复用 | 本地精修服务，毛发精修另需 ViTMatte |
 | 保存成果 | 透明 PNG、拆层 ZIP、分组与画布 PSD | PSD 需要精修服务和 Node.js 依赖 |
 
 按层拆图的输出尺寸由模型预设决定。导出尺寸与实际生成的图层细节是两个独立参数。遮挡区域由模型推断，建议保留原图进行对照。
-
-## 素材流转记录
-
-在画布左上角打开「素材关系」，点击「流转记录」。点底部缩略图查看单件素材，或切换到「全部记录」查看本画布的操作，包括已移除的素材。复制或通过素材库带入的已有记录标为「来源」，仅在单件视图中展示。
-
-点击「预览恢复」查看素材当时的外观、位置和尺寸，选择「恢复此版本」会还原该素材及关联投影。删除记录可恢复删除前的素材。恢复后可用 ⌘Z 撤销。旧条目和继承的来源记录若标注「仅记录」，则无法还原。版本依赖本机对应图片文件。
-
-记录随画布保存。旧素材从首次加载时的状态开始，之前未记录的操作无法回溯。移入、移出按操作结束时素材中心下方的可见底图判断。撤销和重做会保留对应的变化记录。
 
 ## 本机统一工作台
 
@@ -34,19 +142,17 @@
 - 「导出文件」会显示 PNG 尺寸。PNG 按选区或画框的画布像素导出，视图缩放不影响文件尺寸。超过 4800 万像素或单边超过 32767 像素时，可确认下载缩小版，或取消后选择更小的范围。
 - 「导出文件」中的 PSD 包括整张画布的隐藏层和可见层。选择画框时按其成员范围导出。单独选中一层不会限制画布 PSD 的范围。精修和 PSD 限 64 层、2400 万像素、最长边 12000 像素。旋转、缩放按当前画布像素写入。
 
-## 安装与使用
-
-从本仓库下载源码并解压，或克隆本仓库。在项目根目录打开终端，按下方步骤安装主引擎。完整的精修和跨图工作流还需要单独配置 [LayerLab 本地服务](LayerLab/README.md)。源码包不含模型权重、本地运行环境或用户项目。
-
 ## Run Manually
 
-You need `git`, [uv](https://docs.astral.sh/uv/getting-started/installation/), the Hugging Face CLI (`pip install -U "huggingface_hub[cli]"` provides the `hf` command) and Python 3 to run the installer. The models take 19.24 GB, or 37.63 GB on Apple Silicon with macOS 14 or later, plus space for the engine and Python packages.
+The instructions below start the main studio. Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3 first. Model downloads use the runtime’s `hf` command or a [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) on your PATH. Object extraction, inpainting and PSD export also need the [local precision service](LayerLab/README.md#配置精修服务). The models take 19.24 GB, or 37.63 GB on Apple Silicon with macOS 14 or later, plus space for the engine and Python packages.
 
 ### Install
 
+Use `python` instead of `python3` on Windows.
+
 ```bash
 cd app
-python setup_studio.py
+python3 setup_studio.py
 ```
 
 The installer clones ComfyUI v0.47.0 into `app/engine`, creates a Python 3.12 environment in `app/env` with PyTorch (the CUDA build on NVIDIA GPUs), then downloads the model weights into `app/data` and checks each against a pinned SHA-256. On Apple Silicon with macOS 14 or later it also installs the MLX engine and downloads its weights in place of the ComfyUI ones. Interrupted downloads resume when you run it again.
@@ -67,7 +173,7 @@ env\Scripts\python serve.py --port 8188
 
 Open http://127.0.0.1:8188 in your browser. With the ComfyUI weights (anywhere except Apple Silicon Macs on macOS 14 or later), add `--offload` to use ComfyUI's low-VRAM mode with CPU offload.
 
-To update, run `git pull` from the repository root, then `python setup_studio.py` again in `app`.
+To update, run `git pull` from the repository root, then `python3 setup_studio.py` again in `app`.
 
 ## Use the studio
 
@@ -160,7 +266,7 @@ console.log(await status.json())
 
 ## 本地源码包
 
-在项目根目录运行 `python3 tools/package_source.py`，同步 `publish/LayerLab/` 并生成 `publish/LayerLab-source.zip`。只检查现有目录和 ZIP 是否与源码一致时，运行 `python3 tools/package_source.py --check`。这两个命令均不会上传文件。
+在项目根目录运行 `python3 tools/package_source.py`，同步 `publish/LayerLab/` 并生成 `publish/LayerLab-source.zip`。只检查现有目录和 ZIP 是否与源码一致时，运行 `python3 tools/package_source.py --check`。这两个命令均不会上传文件。仓库中的 `docs/` 是静态演示页。解压源码后也可以在浏览器中打开 `docs/index.html`，示例素材位于 `docs/showcase/`。
 
 ## 许可与第三方资源
 

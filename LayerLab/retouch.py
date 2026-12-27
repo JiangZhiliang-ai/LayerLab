@@ -57,6 +57,19 @@ def _retouch(d):
             offer(curved,'曲线引导')
         textured,count=texture(base,curved,hole,np.asarray(hard)>0)
         if count:offer(textured,'纹理衔接')
+        # An explicit guide wins. A repeated surface is a separate candidate
+        # so the older repair can always be selected in the comparison bar.
+        if not d.get('guides') and d.get('pattern',True) is True:
+            from surface_pattern import apply
+            excluded=(np.asarray(hard)>0)|(np.asarray(restore)>0)
+            pattern,info=apply(np.asarray(base),np.asarray(textured),hole,excluded)
+            if info:
+                prior=len(items)
+                offer(Image.fromarray(pattern),'同图纹理 · 备选' if info['reviewOnly'] else '同图纹理')
+                if info['reviewOnly'] and len(items)>prior:
+                    # The comparison bar selects the last candidate. Keep
+                    # the prior estimate selected when the join is uncertain.
+                    items.insert(prior-1,items.pop())
     else:
         covered=coverage(paint,covered)
         gate=paint.point(lambda a:255 if a else 0)

@@ -3,7 +3,7 @@ from psd_tools import PSDImage
 def make_demo():
     doc=document(Image.open(SAMPLE),'房间静物')
     folder=RESULTS/'房间静物'
-    folder.mkdir(exist_ok=True)
+    folder.mkdir(parents=True,exist_ok=True)
     back=doc['layers'][0]
     for name,box,margin in [('花瓶与雏菊',[350,491,460,678],14),('台灯',[242,322,475,646],15),('猫摆件',[588,486,750,730],14)]:
         layer=segment(back['id'],box,name=name,source=doc['source'],covered=back.get('covered'))
