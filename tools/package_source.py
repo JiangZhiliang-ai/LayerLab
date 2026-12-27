@@ -26,7 +26,7 @@ FILES = (
     "docs/showcase/final.psd", "docs/showcase/flow.gif", "docs/showcase/journey.gif",
     "docs/showcase/layers.gif", "docs/showcase/light.gif", "docs/showcase/opening.png",
     "docs/showcase/plain.png", "docs/showcase/queue.png", "docs/showcase/relations.png",
-    "docs/showcase/repair.png",
+    "docs/showcase/repair.png", "docs/showcase/room-study.png",
     "docs/showcase/sea.png", "docs/showcase/select.gif", "docs/showcase/shadow.png",
     "docs/showcase/studio-icon.png",
 )
