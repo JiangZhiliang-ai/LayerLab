@@ -16,9 +16,9 @@
     <script type="module" src="/panes.js"></script>
     <link rel="stylesheet" href="/patch-layer.css?v=3" />
     <link rel="stylesheet" href="/violet.css?v=1" />
-    <link rel="stylesheet" href="/prism.css?v=4" />
+    <link rel="stylesheet" href="/prism.css?v=ming-direct1" />
     <link rel="stylesheet" href="/saved-rear.css?v=4" />
-    <script type="module" src="/studio.js?v=detail11-rear4-models1"></script>
+    <script type="module" src="/studio.js?v=ming-direct1"></script>
   </head>
   <body>
     <main id="studio" aria-label="LayerLab">
@@ -250,7 +250,7 @@
   <div class="r-row"><button id="r-shelf">素材库</button><button id="r-history">历史原图</button></div>
   <div id="r-library"></div>
 </section>
-        <section id="split-info"><h3>想单独拆出什么？</h3><p id="split-note"></p><button id="split-cooperate" class="primary wide" type="button">智能协同拆图</button><button id="split-multi" class="border wide">批量拆图 · 设置层数</button></section>
+        <section id="split-info"><h3>想单独拆出什么？</h3><p id="split-note"></p><button id="split-cooperate" class="border wide" type="button" title="额外运行物件识别、深度排序和图层检查">智能协同拆图 · 多模型</button><button id="split-multi" class="border wide">批量拆图 · 设置层数</button></section>
         <section id="progress"><p id="job-state"></p><button id="cancel-job">取消拆分</button></section>
       <div id="selection-actions" hidden>
         <div id="layer-transform" role="group" aria-label="Layer actions" hidden>
@@ -285,7 +285,7 @@
               <option value="512">512 px</option><option value="1024">1024 px</option>
             </select>
             <label for="speed" hidden>拆图模式</label><select id="speed" hidden></select>
-            <label title="从原图重建重复或粘连的物件，可能改变分组。原版可在图层精修中另取。"><input id="split-clean" type="checkbox" checked> 去重并分离粘连物件</label>
+            <label title="额外运行精修模型，可能改变分组。也可以拆图后在图层精修中另建去重副本。"><input id="split-clean" type="checkbox"> 去重并分离粘连物件</label>
           </div>
           <button type="submit" id="enter" aria-label="Run command">↵</button>
           <div id="suggestions" aria-label="Suggested commands" hidden></div>

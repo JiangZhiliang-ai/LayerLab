@@ -108,8 +108,61 @@ def rebuild(src, indices, size):
     return layers
 
 
+def loses_hidden_detail(originals, replacements):
+    """Protect a matched object's existing pixels behind another foreground.
+
+    Both stacks are front to back, background last. Use the original occluders
+    for both comparisons, so reordering the new stack cannot hide lost detail.
+    """
+    def support(file):
+        with Image.open(file) as im:
+            return np.asarray(im.getchannel('A')) > 96
+
+    targets = [support(file) for file in replacements[:-1]]
+    if not targets:
+        return True
+    covered = np.zeros_like(targets[0])
+    for file in originals[:-1]:
+        mask = support(file)
+        if mask.shape != covered.shape:
+            return True
+        visible, hidden = mask & ~covered, mask & covered
+        count = np.count_nonzero(hidden)
+        area = np.count_nonzero(visible)
+        if count >= 32 and area >= 64:
+            # Compare the exposed silhouette only. A duplicate or a cut-up
+            # layer is not a reliable reference for a single whole object.
+            matches = []
+            for other in targets:
+                if other.shape != covered.shape:
+                    return True
+                intersection = np.count_nonzero(visible & other)
+                if intersection < .8 * area:
+                    continue
+                union = area + np.count_nonzero(other & ~covered) - intersection
+                if intersection >= .8 * union:
+                    matches.append(other)
+            if len(matches) == 1:
+                lost = np.count_nonzero(hidden & ~matches[0])
+                if lost >= 32 and lost > .15 * count:
+                    return True
+        covered |= mask
+    return False
+
+
 @lru_cache(maxsize=12)
 def clean(job, separate_copy=False):
+    report = _clean(job, separate_copy)
+    # Manual comparisons create a separate group. Never suppress that option.
+    if report.get('applied') and not separate_copy:
+        originals = sorted((DATA/'output/ming'/job).glob('layer_*.png'))
+        replacements = [path(layer['id']) for layer in report['images']]
+        if loses_hidden_detail(originals, replacements):
+            return unchanged('去重会损失被遮挡的细节，已保留 Ming 原版。可在图层精修中另建去重副本')
+    return report
+
+
+def _clean(job, separate_copy):
     if not isinstance(job,str) or len(job)!=36 or str(UUID(job))!=job:
         raise ValueError('任务编号无效')
     meta=DATA/'user/studio-jobs'/(job+'.json')

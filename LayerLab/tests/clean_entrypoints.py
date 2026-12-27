@@ -22,6 +22,31 @@ def check(job, **options):
 
 
 class CleanEntryPoints(unittest.TestCase):
+    def test_preserve_occluded_layer_unless_requesting_a_copy(self):
+        with TemporaryDirectory() as folder:
+            data = Path(folder)
+            job = str(uuid4())
+            output = data / 'output/ming' / job
+            output.mkdir(parents=True)
+            front = Image.new('RGBA', (128, 96))
+            front.paste('orange', (12, 20, 60, 80))
+            back = Image.new('RGBA', front.size)
+            back.paste('blue', (50, 32, 112, 72))
+            plate = Image.new('RGBA', front.size, 'gray')
+            cut = back.copy()
+            cut.paste((0, 0, 0, 0), (50, 32, 60, 72))
+            for i, image in enumerate((front, back, plate)):
+                image.save(output / f'layer_{i}.png')
+            with (patch.object(workspace, 'STORE', data),
+                  patch.object(clean_layers, 'DATA', data)):
+                candidate = dict(applied=True, images=[dict(id=workspace.store(im))
+                                                       for im in (front, cut, plate)])
+                with patch.object(clean_layers, '_clean', return_value=candidate):
+                    self.assertFalse(check(job)['applied'])
+                    self.assertTrue(check(job, separateCopy=True)['applied'])
+                self.assertFalse(clean_layers.loses_hidden_detail(
+                    sorted(output.glob('*.png')), sorted(output.glob('*.png'))))
+
     def test_no_detected_masks(self):
         # Independent of downloaded weights and local job history.
         with TemporaryDirectory() as folder:

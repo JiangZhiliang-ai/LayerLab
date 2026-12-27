@@ -1,12 +1,12 @@
 import {scenes,selectedScene} from "./scenes.js"
 import {bindMotion} from "./motion.js"
 import {bindRelations} from "./relations.js"
-import { bindPrecision } from "./precision.js?v=detail11-rear4-models1"
+import { bindPrecision } from "./precision.js?v=ming-direct1"
 import { bindLayerOrder } from "./layer-order.js"
 import { Board, bounds, mac, newDocument, pngSize, uid } from "./board.js"
 import { normalizedAngle, resizedLayer } from "./layer-geometry.js"
 import { CanvasStore, copyProject, createProject, request } from "./projects.js"
-import { layerCountError, requestedLayers, splitCount, Splits } from "./splits.js?v=lab4"
+import { layerCountError, requestedLayers, splitCount, Splits } from "./splits.js?v=ming-direct1"
 import { LayerPicker } from "./layer-picker.js?v=frame2"
 import { groupSelection, remapCopies, separateLegacyCopies } from "./source-groups.js"
 
@@ -205,8 +205,8 @@ function renderCommand(form, image) {
     $("count").value = String(count)
     $("resolution").value = String(draft.resolution)
     $("speed").value = splitSpeed(draft)
-    $("split-clean").disabled = !!image.crop || !!draft.prompt.trim() || count < 2
-    $("split-clean").checked = !$("split-clean").disabled && draft.cleanup !== false
+    $("split-clean").disabled = !!image.crop || !!draft.prompt.trim() || count < 2 || (image.example && count === 6)
+    $("split-clean").checked = !$("split-clean").disabled && draft.cleanup === true
     promptField.setCustomValidity($("count").value ? "" : layerCountError)
     $("suggestions").hidden = true
   } else promptField.setCustomValidity("")
@@ -522,8 +522,9 @@ function render() {
   selectionActions.classList.toggle("transforming",!!board.drag?.transform)
   if (!$("command").hidden) renderCommand($("command"),image)
   const prepared = image?.example && !image.split?.speed && !$("split-prompt").value.trim() && $("count").value==="6" && $("resolution").value==="512"
-  $("split-note").textContent = prepared ? "使用预制的 6 个图层。修改参数或填写描述会启动本机模型。" : "Ming · "+(board.mingDevice||"本机")+" · "+(image?.crop?"仅拆当前图层":"按指定层数拆分原图")+($("speed").value==="fast"?"。快速模式适合预览，可能出现碎片或重叠。":"")
-  $("enter").textContent = menu ? "↵" : prepared ? "查看示例拆分结果" : "开始拆分"
+  $("split-note").textContent = prepared ? "使用预制的 6 个图层。修改参数或填写描述会启动本机模型。" : "Ming · "+(board.mingDevice||"本机")+" · "+(image?.crop?"仅拆当前图层":$("split-clean").checked?"拆图后检查重复与粘连，耗时较长":"直接保留原始分层，可稍后单独去重")+($("speed").value==="fast"?"。快速模式适合预览，可能出现碎片或重叠。":"")
+  $("enter").textContent = menu ? "↵" : prepared ? "查看示例拆分结果" :
+    $("split-clean").checked ? "开始拆分并去重" : "开始拆分 · Ming"
   $("enter").disabled = busy
   $("enter").setAttribute("aria-label",menu ? "执行命令" : $("enter").textContent)
   $("compare").hidden = !edit || !item?.originalSrc && !item?.job

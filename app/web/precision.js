@@ -1,7 +1,7 @@
 import {canPatch,patchLayer,geometry as patchGeometry} from "./patch-layer.js?v=4"
 import {maskEditor} from "./mask-editor.js"
 import {bindLighting} from "./lighting-controls.js"
-import {bindPhotos} from "./multiphoto.js?v=lab4"
+import {bindPhotos} from "./multiphoto.js?v=ming-direct1"
 import {bounds, uid} from "./board.js"
 import {selectedScene} from "./scenes.js"
 import {request} from "./projects.js"
@@ -163,14 +163,25 @@ export function bindPrecision({board,store,status,checkpoint,changed,attempt,dow
     }
     r("batch").hidden=!s.choices?.length
   }
-  let alternative=false,segReady=false,pcReady=false,modelsChecked=false
-  api("health").then(data=>{alternative=data.detailMatte===true
-    segReady=data.segRefiner===true;pcReady=data.pcNet===true;modelsChecked=true
-    for(const option of r("pair-mode").options){
-      if(["both","seg","hybrid","restore","parts"].includes(option.value))option.disabled=!segReady
-    }
-    board.draw()}).catch(()=>{})
+  let alternative=false,segReady=false,pcReady=false,modelsChecked=false,checking=false,retryAfter=0
+  // The main studio can open before the optional precision service is ready.
+  async function checkModels(){
+    if(modelsChecked||checking||Date.now()<retryAfter)return
+    checking=true
+    try{
+      const data=await api("health")
+      alternative=data.detailMatte===true
+      segReady=data.segRefiner===true;pcReady=data.pcNet===true;modelsChecked=true
+      for(const option of r("pair-mode").options){
+        if(["both","seg","hybrid","restore","parts"].includes(option.value))option.disabled=!segReady
+      }
+      board.draw()
+    }catch{
+      retryAfter=Date.now()+3000
+    }finally{checking=false}
+  }
   board.refineRender=()=>{
+    checkModels()
     const o=selected(), all=board.doc.objects.filter(a=>!a.hidden)
     const key=board.doc.objects.map(a=>[a.id,a.src,a.name,a.sourceGroup||a.stack,a.hidden,a.cleanupPending,a.cleanupNote].join()).join("|")+o?.id
     if(key!==targets||renderedDoc!==board.doc){

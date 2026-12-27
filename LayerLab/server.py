@@ -10,6 +10,28 @@ lock=threading.Lock()
 PORT=8196
 HOST=f'127.0.0.1:{PORT}'
 
+def room_demo():
+    # Only the legacy editor requests this example. Serialize generation with
+    # inference and recheck the cache after waiting for another tab.
+    with lock:
+        filename=RESULTS/'demo.json'
+        if filename.is_file():
+            try:
+                doc=json.loads(filename.read_text())
+                path(doc['source'])
+                for layer in doc['layers']:
+                    path(layer['id'])
+                return doc
+            except (OSError, ValueError, KeyError, TypeError):
+                # A cleared asset cache or interrupted write needs a new demo.
+                pass
+        required=('sam2/model.safetensors','sam2/config.json','lama_fp32.onnx')
+        if not all((MODELS/name).is_file() for name in required):
+            raise ValueError('首次打开房间示例需要 SAM 2.1 和 LaMa，请按精修服务说明下载模型。')
+        from demo import make_demo
+        make_demo()
+        return json.loads(filename.read_text())
+
 def run(route,d):
     if route=='/api/cooperate':
         from collaboration import plan
@@ -108,7 +130,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send({'app':'LayerLab','version':3,'detailMatte':ready,**precision_models.available()})
             if route in ('/api/auto-example','/api/light-example'):
                 return self.send(json.loads((RESULTS/(route[5:]+'.json')).read_text()))
-            if route=='/api/demo':return self.send(json.loads((RESULTS/'demo.json').read_text()))
+            if route=='/api/demo':
+                try:
+                    doc=room_demo()
+                except ValueError as exc:
+                    return self.send({'error':str(exc)[:200]},code=503)
+                except Exception:
+                    traceback.print_exc()
+                    return self.send({'error':'无法生成房间示例，请检查精修依赖、模型和 Node.js。'},code=503)
+                return self.send(doc)
             if route=='/api/history':return self.send(list(history()))
             if route.startswith('/asset/'):return self.send(path(route[7:]).read_bytes(),'image/png')
             if route=='/local-repair.js':return self.send((BASE.parent/'app/web/local-repair.js').read_bytes(),'text/javascript; charset=utf-8')
@@ -137,9 +167,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=='__main__':
     os.umask(0o077)
-    if not (RESULTS/'demo.json').is_file():
-        from demo import make_demo
-        make_demo()
     http=ThreadingHTTPServer(('127.0.0.1',PORT),Handler)
     print('http://'+HOST,flush=True)
     http.serve_forever()

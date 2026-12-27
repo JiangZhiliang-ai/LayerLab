@@ -116,6 +116,14 @@ def test_split_and_export(browser):
 
     page.set_input_files("#file", dict(name="wide.png", mimeType="image/png", buffer=fixture.getvalue()))
     page.wait_for_function("document.querySelector('#split-prompt').value === ''")
+    assert not page.is_checked("#split-clean")
+    for enabled in (False, True, False):
+        page.set_checked("#split-clean", enabled)
+        with page.expect_response("**/studio/jobs"):
+            page.click("#enter")
+        assert posts[-1].get("cleanup") == ("1" if enabled else None)
+        assert posts[-1].get("speed") == "exact"
+        assert "cooperate" not in posts[-1]
     page.click("#top-export")
     assert "9100 × 128" in page.inner_text("#png-size")
     with page.expect_download() as dl:

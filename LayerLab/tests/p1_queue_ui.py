@@ -44,6 +44,7 @@ class Studio:
                                          settings=dict(count=2, resolution=512)))
         self.submitted = []
         self.options = []
+        self.checks = []
         self.polls = Counter()
         self.bad_reads = 0
         self.pause_at = {'reload': 0, 'stop': 0, 'mixed': 1, 'early': 0}.get(case)
@@ -117,7 +118,13 @@ class Studio:
                       for n, name in enumerate(['前景', '背景'])]
             return route.fulfill(json=dict(job, state='done', images=images))
         if path == '/precision/api/clean':
+            self.checks.append(req.post_data_json['job'])
+            if self.case == 'enhance':
+                return route.fulfill(json=dict(applied=True, message='检查完成',
+                    images=[dict(name='损坏的结果',id='missing')]))
             return route.fulfill(json=dict(applied=False, message='无需修补'))
+        if path == '/precision/asset/missing':
+            return route.fulfill(status=404)
         if path.startswith('/outputs/'):
             if (self.case in ('corrupt', 'mixed', 'retry') and path == '/outputs/0/1.png'
                     and self.submitted.count(0) == 1):
@@ -159,7 +166,10 @@ def run(browser, case):
         page.click('#precision-step')
         page.click('#r-multi')
         page.click('#photos-all')
+        assert not page.is_checked('#photos-clean')
         page.click('#photos-cooperate' if case == 'reload' else '#photos-ming')
+        if case == 'enhance':
+            page.check('#photos-clean')
         page.select_option('#photos-speed', 'fast')
         page.select_option('#photos-resolution', '1024')
         page.click('#photos-run')
@@ -180,7 +190,7 @@ def run(browser, case):
             until(page, lambda: page.is_enabled('#canvas-button'))
             s.pause_at = None
 
-        wanted = {'corrupt': [1, 2], 'retry': [1, 2], 'mixed': [1, 2], 'reload': [0, 1, 2],
+        wanted = {'corrupt': [1, 2], 'retry': [1, 2], 'mixed': [1, 2], 'reload': [0, 1, 2], 'enhance': [0, 1, 2],
                   'early': [0, 1, 2], 'lost-response': [0, 1, 2], 'stop': [0]}[case]
         def all_saved():
             return (sum(bool(o.get('job')) for o in s.objects) == 2*len(wanted)
@@ -207,6 +217,11 @@ def run(browser, case):
         assert len(set(s.options)) == 1, s.options
         assert s.options[0][1:3] == ('fast', '1024')
         assert s.options[0][3] == ('auto' if case == 'reload' else None)
+        enhanced = case in ('reload', 'enhance')
+        assert s.options[0][4] == ('1' if enhanced else None)
+        assert bool(s.checks) == enhanced, s.checks
+        if case == 'enhance':
+            assert all(o.get('cleanupPending') and not o.get('cleaned') for o in s.objects)
         for index, src in enumerate(s.sources):
             layers = [o for o in s.objects if o.get('sourceGroup') == src['id']]
             originals = [o for o in s.objects if o['id'] == src['id']]
@@ -225,7 +240,7 @@ if __name__ == '__main__':
     failures = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
-        for name in sys.argv[1:] or ['corrupt', 'reload', 'stop', 'lost-response', 'mixed', 'early', 'retry']:
+        for name in sys.argv[1:] or ['corrupt', 'reload', 'stop', 'lost-response', 'mixed', 'early', 'retry', 'enhance']:
             try:
                 run(browser, name)
             except Exception:

@@ -193,7 +193,8 @@ export class Splits {
     form.set("resolution", settings.resolution)
     form.set("speed", settings.speed || "exact")
     if(settings.cooperate)form.set("cooperate",settings.cooperate)
-    if(settings.cleanup!==false && !settings.prompt.trim() && !source.crop && count>1)
+    if((settings.cleanup===true || settings.cooperate) && !settings.prompt.trim() &&
+       !source.crop && count>1 && !(source.example && count===6 && !settings.cooperate))
       form.set("cleanup","1")
     if (settings.prompt.trim()) form.set("prompt", settings.prompt.trim())
     if (source.asset && !source.crop) form.set("asset", source.asset)
@@ -220,16 +221,39 @@ export class Splits {
     this.events.status("已提交拆分，可以继续编辑其他图片。")
     this.poll()
   }
+  async decodeStack(images) {
+    if(!images?.length)throw Error("没有结果图")
+    let timer
+    try {
+      return await Promise.race([
+        Promise.all(images.map(async layer => ({
+          layer, item: await this.board.image(layer.url, true),
+        }))),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(Error("读取超时")), 30000)
+        }),
+      ])
+    } finally {
+      clearTimeout(timer)
+    }
+  }
   async finish(source, result, prepared = false) {
     const doc = this.board.doc
-    let notice="",cleanupPending=false
+    let notice="",cleanupPending=false,outputs
     if(result.cleanup && result.id && !prepared){
       this.board.progress.set(result.id,result.cooperation?"检查漏拆和重复图层 · 按需修补背景":"检查重复物体 · 分离粘连")
       this.board.draw()
       try {
         const report=await this.board.cleanMing(result.id,false,!!result.cooperation)
         notice=report.message+" · "
-        if(report.applied)result={...result,images:report.images,cleaned:true}
+        if(report.applied){
+          const candidate=await this.decodeStack(report.images)
+          const foreground=candidate.slice(0,-1)
+          if(!foreground.some(({item})=>item.alpha.some(a=>a>32)) ||
+             !candidate.at(-1).item.alpha.some(a=>a>32))throw Error("缺少有效的前景或背景")
+          outputs=candidate
+          result={...result,images:report.images,cleaned:true}
+        }
       } catch {
         cleanupPending=true
         notice="图层检查未完成，已保留 Ming 原版 · "
@@ -237,21 +261,10 @@ export class Splits {
     }
     // A completed job cannot fix a broken PNG by polling the same job again.
     // Decode the entire stack before changing the document or undo history.
-    let outputs, timer
     try {
-      if (!result.images?.length) throw Error("没有结果图")
-      outputs = await Promise.race([
-        Promise.all(result.images.map(async layer => ({
-          layer, item: await this.board.image(layer.url, true),
-        }))),
-        new Promise((_, reject) => {
-          timer = setTimeout(() => reject(Error("读取超时")), 30000)
-        }),
-      ])
+      outputs ??= await this.decodeStack(result.images)
     } catch (cause) {
       throw Object.assign(Error("结果图无法读取，已保留原图，请单独重试", {cause}), {terminal:true})
-    } finally {
-      clearTimeout(timer)
     }
     const at = doc.objects.indexOf(source)
     if (doc !== this.board.doc || at < 0 || (!prepared && (!this.events.active() || this.board.drag || source.pending!==result.id))) return

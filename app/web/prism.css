@@ -782,7 +782,6 @@
    5. AI PRIMARY ACTIONS, SPLIT & REFINE PANELS
    ========================================================================= */
 #studio #empty #choose,
-#studio #inspector #split-info #split-cooperate:not([hidden]),
 #studio #refine .cta:not(:disabled),
 #studio #inspector #command.composing #enter,
 #photos #photos-run,
@@ -796,7 +795,6 @@
   box-shadow: 0 4px 18px rgba(34, 211, 238, 0.22) !important;
 }
 #studio #empty #choose:hover,
-#studio #inspector #split-info #split-cooperate:not([hidden]):hover,
 #studio #refine .cta:not(:disabled):hover {
   filter: brightness(1.08);
 }
@@ -809,6 +807,12 @@
   box-shadow: none;
 }
 
+#studio #inspector #split-info #split-cooperate:not([hidden]) {
+  background: var(--well);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
 #studio #inspector #split-info #split-multi,
 #studio #inspector #refine button:not(.cta):not(.active),
 #studio #scene-export {
@@ -825,6 +829,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 7px;
 }
+#studio #inspector #split-info #split-cooperate:not([hidden]):hover,
 #studio #inspector #split-info #split-multi:hover,
 #studio #inspector #refine button:not(.cta):not(.active):hover,
 #studio #inspector #export-options button:not(.cta):hover {

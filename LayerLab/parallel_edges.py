@@ -4,7 +4,7 @@ The model estimates what survived the occlusion. Geometry is used only when
 a visible set of edges enters the mask and both outside edges die inside it.
 All coordinates and thresholds are local to the native-resolution patch.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from PIL import Image
@@ -18,7 +18,7 @@ class EdgeRun:
     mask: np.ndarray
     anchor: int
     lines: np.ndarray
-    ends: tuple
+    ends: tuple = ()
 
 
 def _lines(gray, x, lo, hi):
@@ -83,12 +83,23 @@ def _terminations(plane, mask, x, lines):
             return
         ends.append(x - i + 1)
     size = (y[-1] - y[0]) / 2
-    if abs(ends[0] - ends[1]) <= size and x - min(ends) <= 3 * size:
-        return tuple(ends)
+    if abs(ends[0] - ends[1]) > size or x - min(ends) > 3 * size:
+        return
+    # Preserve already resolved corners. In a crisp prediction, both band
+    # centres change by most of their local contrast in a two-pixel step.
+    for j, end in enumerate(((ends[0]+ends[1])/2, ends[1])):
+        region = np.abs(cols - end) <= size * .5
+        center = np.rint((pos[j, region] + pos[j+1, region]) / 2).astype(int)
+        profile = plane[center, cols[region]]
+        spread = np.ptp(profile)
+        change = np.abs(profile[2:] - profile[:-2])
+        at_end = np.abs(cols[region][1:-1] - end) <= 2
+        if spread < 20 or change[at_end].max(initial=0) < .45 * spread:
+            return tuple(ends)
 
 
-def detect(source, gate, margin, prediction):
-    """Find two neighbouring bands of similar depth. Reject clutter and ties."""
+def candidates(source, gate, margin):
+    """Find pairs of neighbouring bands before choosing the prediction crop."""
     bounds = gate.getbbox()
     if not bounds:
         return
@@ -100,9 +111,7 @@ def detect(source, gate, margin, prediction):
         return
     region = ndi.maximum_filter(np.asarray(gate.crop(rect)), size=2*margin+1) > 0
     rgb = np.asarray(src.convert('RGB'), dtype=np.float32)
-    predicted = np.asarray(prediction.crop(rect).convert('RGB'), dtype=np.float32).mean(2)
     gray = rgb.mean(2)
-    candidate = None
     for turns in range(4):
         mask = np.rot90(region, turns)
         ys, xs = np.nonzero(mask)
@@ -135,12 +144,49 @@ def detect(source, gate, margin, prediction):
             samples = np.rot90(rgb, turns)[rows, cols]
             if samples.std(axis=1).max() > 12:
                 continue
-            ends = _terminations(np.rot90(predicted, turns), mask, x, group)
-            if ends:
-                if candidate is not None:
-                    return
-                candidate = EdgeRun(rect, turns, mask, x, group, ends)
+            run = EdgeRun(rect, turns, mask, x, group)
+            if _occluded(data, run):
+                yield run
+
+
+def _occluded(gray, run):
+    """Both outer edges must enter the hole, without reappearing beyond it."""
+    left = np.flatnonzero(run.mask.any(axis=0))[0]
+    if left < 12:
+        return False
+    x = run.anchor
+    y, slopes, signed = run.lines[::2].T
+    cols = np.arange(x, left - 13, -1)
+    rows = np.rint(y[:, None] + slopes[:, None] * (cols - x)).astype(int)
+    if rows.min() < 4 or rows.max() > len(run.mask) - 5:
+        return False
+    # The edge estimator needs at least eight leading and ten trailing pixels.
+    if not run.mask[rows[:, 8:-22], cols[8:-22]].any(axis=1).all():
+        return False
+    strip = gray[:, cols[-10:]]
+    grad = ndi.gaussian_filter1d(strip, 1, axis=0, order=1)
+    offsets = rows[:, None, -10:] + np.arange(-3, 4)[None, :, None]
+    contrast = grad[offsets, np.arange(10)] / signed[:, None, None]
+    return np.max(contrast.max(axis=1).mean(axis=1)) < .40
+
+
+def locate(runs, prediction):
+    """Accept a single matching set of model-predicted endpoints."""
+    if not runs:
+        return
+    predicted = np.asarray(prediction.crop(runs[0].rect).convert('RGB'), dtype=np.float32).mean(2)
+    candidate = None
+    for run in runs:
+        ends = _terminations(np.rot90(predicted, run.turns), run.mask, run.anchor, run.lines)
+        if ends:
+            if candidate is not None:
+                return
+            candidate = replace(run, ends=ends)
     return candidate
+
+
+def detect(source, gate, margin, prediction):
+    return locate(list(candidates(source, gate, margin)), prediction)
 
 
 def refine(source, prediction, run):

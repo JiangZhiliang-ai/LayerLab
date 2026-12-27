@@ -323,35 +323,31 @@ def fill(original,alpha,margin=6,*,texture=False,engine="lama",report=None):
                 local.paste(Image.fromarray(np.where(groups[rect]==k,np.asarray(gate)[rect],0)),(x.start,y.start))
                 _patch(original,local,margin,result,texture,engine)
             return result
-    result=_patch(original,gate,margin,original.copy(),texture,engine)
-    if engine!="auto":return result
     l,t,r,b=gate.getbbox()
     span=max(r-l,b-t)
     # Leave narrow brush strokes, large texture repair and native strips alone.
-    if min(r-l,b-t)<20 or span+2*margin>=380:return result
-    from parallel_edges import detect,refine
-    run=detect(original,gate,margin,result)
+    if engine!="auto" or min(r-l,b-t)<20 or span+2*margin>=380:
+        return _patch(original,gate,margin,original.copy(),texture,engine)
+    from parallel_edges import candidates,locate,refine
+    runs=list(candidates(original,gate,margin))
+    # Use one inference at full model resolution. Narrow the field of view
+    # only for a unique pair of bands that stop inside the missing region.
+    side=max(256,round(3.5*span+2*margin))
+    focus=(side<min(512,max(w,h)) and len(runs)==1)
+    result=_patch(original,gate,margin,original.copy(),texture,engine,context=side if focus else None)
+    run=locate(runs,result)
     if not run:return result
-    # Small objects can benefit from a tighter field of view. Require the
-    # second prediction to agree on which boundaries terminate in the hole.
-    context=max(256,round(3.5*span+2*margin))
-    if context<min(512,max(w,h)):
-        close=_patch(original,gate,margin,original.copy(),texture,"lama",context=context)
-        detail=detect(original,gate,margin,close)
-        if (detail and detail.turns==run.turns and np.array_equal(detail.lines,run.lines)
-                and max(abs(a-b) for a,b in zip(detail.ends,run.ends))<=span*.16):
-            # Keep the regular pass's feathered perimeter unchanged.
-            mask=np.rot90(detail.mask,-detail.turns).astype("uint8")*255
-            result.paste(close.crop(detail.rect),detail.rect,Image.fromarray(mask))
-            run=detail
     if report is not None:report["structure"]="已沿可见直边补绘背景"
     return refine(original,result,run)
 
-def native_strip(src,hole):
+def native_strip(src,hole,*,skip_duplicate=False):
     """Overlapping full-density windows for long, narrow occlusions."""
     l,t,r,b=hole.getbbox()
     if min(b-t,r-l)>224 or not 380<=max(b-t,r-l)<=2560: return None
     vertical=b-t>r-l
+    # Reflected padding can span a whole tile even for a small selection.
+    # A single horizontal window at model resolution repeats the first pass.
+    if skip_duplicate and not vertical and src.size==(512,512):return None
     if vertical:
         src=src.transpose(Image.Transpose.TRANSPOSE)
         hole=hole.transpose(Image.Transpose.TRANSPOSE)
@@ -523,7 +519,7 @@ def _patch(original,gate,margin,result,texture,engine,*,context=None):
     patch=predict_patch(small,mask)
     if engine=='multi':patch=consensus(small,mask,patch)
     patch=patch.resize((side,side),Image.Resampling.LANCZOS)
-    strip=native_strip(tile,hole)
+    strip=native_strip(tile,hole,skip_duplicate=engine=="auto")
     if strip:
         detail,bounds=strip
         # Match broad tones to the global prediction on textured regions.

@@ -20,7 +20,7 @@ export function bindPhotos({board,state,run,scan,extract,exportGroup,status,chec
       <label>每张图层数<select id="photos-layers"></select></label>
       <label>分辨率<select id="photos-resolution"><option value="512">512 px</option><option value="1024">1024 px</option></select></label>
       <label hidden>拆图模式<select id="photos-speed"></select></label>
-      <label title="从原图重建物件，可能改变分组。保留 Ming 原版。"><input id="photos-clean" type="checkbox" checked>去重分离</label>
+      <label title="额外运行精修模型，可能改变分组。也可稍后另建去重副本。"><input id="photos-clean" type="checkbox">去重分离</label>
     </div>
     <p id="photos-help"></p>
     <div class="photos-tools"><button id="photos-all">全选</button><button id="photos-none">清空选择</button><span id="photos-count"></span></div>
@@ -113,6 +113,7 @@ export function bindPhotos({board,state,run,scan,extract,exportGroup,status,chec
   p("layers").onchange=()=>update()
   p("resolution").onchange=()=>update()
   p("speed").onchange=()=>update()
+  p("clean").onchange=()=>update()
   const selected=()=>rows.filter(row=>row.input.checked&&!row.done)
   const pendingChecks=()=>rows.filter(row=>row.done&&row.cleanupPending).length
   const needsCheck=layer=>!!layer?.cleanupPending||layer?.cleanupNote?.startsWith("图层检查未完成")
@@ -127,7 +128,7 @@ export function bindPhotos({board,state,run,scan,extract,exportGroup,status,chec
     p("help").textContent=cooperate
       ?"自动补找遗漏物件，尝试分开相邻物件。高度重复的前景只保留一份，原版可找回。"+(auto?"自动选择最多 8 个主体和 1 层背景。未找到主体时按 3 层拆。":"指定层数含背景，未定位的图层由 Ming 自动拆分。去重或跳过空层后，实际层数可能减少。")
       :ming
-      ?"本机 · "+(board.mingDevice||"Ming")+"。"+(p("speed").value==="fast"?"快速模式适合预览，可能出现碎片或重叠。":"标准模式优先保留细节。")+"近透明层会自动跳过。"
+      ?"本机 · "+(board.mingDevice||"Ming")+"。"+(p("speed").value==="fast"?"快速模式适合预览，可能出现碎片或重叠。":"标准模式优先保留细节。")+(p("clean").checked&&+p("layers").value>1?"逐张检查重复与粘连，耗时较长。":"直接保留 Ming 分层，跳过近透明层。")
       :"本机 CPU · SAM 2 分割、CLIP 分类、LaMa 补背景。每张可选 1–8 个物件，另加一层背景。"
     const count=selected().length
     const done=rows.filter(row=>row.done).length
@@ -196,6 +197,7 @@ export function bindPhotos({board,state,run,scan,extract,exportGroup,status,chec
     p("layers").value=String(settings.count||6)
     p("resolution").value=String(settings.resolution||512)
     p("speed").value="exact"
+    p("clean").checked=false
     rows=list.map(o=>makeRow(o,subset.length?subset.includes(o):!o.crop))
     p("close").textContent="×"
     p("close").setAttribute("aria-label","关闭")
@@ -278,7 +280,7 @@ export function bindPhotos({board,state,run,scan,extract,exportGroup,status,chec
     const queue=saved?rows:selected()
     if(!queue.length)return
     const auto=cooperate&&p("layers").value==="auto"
-    const settings=saved?.settings||{cooperate:cooperate?(auto?"auto":"guided"):null,count:auto?3:+p("layers").value,resolution:+p("resolution").value,speed:p("speed").value,cleanup:p("clean").checked,prompt:""}
+    const settings=saved?.settings||{cooperate:cooperate?(auto?"auto":"guided"):null,count:auto?3:+p("layers").value,resolution:+p("resolution").value,speed:p("speed").value,cleanup:cooperate||(ming&&p("clean").checked&&!p("clean").disabled),prompt:""}
     activeBatch=saved||{settings,split,method:cooperate?"cooperate":ming?"ming":"objects",
       items:queue.map(row=>({key:uid(),ownerId:row.owner.id,sourceId:row.o.id,src:row.o.src,
         name:row.o.name,choices:ming?undefined:row.s.choices}))}
