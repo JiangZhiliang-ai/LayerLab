@@ -305,7 +305,7 @@ def fill(original,alpha,margin=6,*,texture=False,engine="lama",report=None):
         if report is not None:
             report["structure"]=("已延续一条直边" if guide else "无需续接或直边不明确，已保留四向融合结果")
         return result
-    if engine not in ("lama","multi"):raise ValueError("未知补绘模型")
+    if engine not in ("auto","lama","multi"):raise ValueError("未知补绘模型")
     # Only the area under the source cutout is changed, never the whole image.
     margin=max(0,min(int(margin),40))
     gate=alpha.point(lambda a:255 if a>16 else 0)
@@ -323,7 +323,29 @@ def fill(original,alpha,margin=6,*,texture=False,engine="lama",report=None):
                 local.paste(Image.fromarray(np.where(groups[rect]==k,np.asarray(gate)[rect],0)),(x.start,y.start))
                 _patch(original,local,margin,result,texture,engine)
             return result
-    return _patch(original,gate,margin,original.copy(),texture,engine)
+    result=_patch(original,gate,margin,original.copy(),texture,engine)
+    if engine!="auto":return result
+    l,t,r,b=gate.getbbox()
+    span=max(r-l,b-t)
+    # Leave narrow brush strokes, large texture repair and native strips alone.
+    if min(r-l,b-t)<20 or span+2*margin>=380:return result
+    from parallel_edges import detect,refine
+    run=detect(original,gate,margin,result)
+    if not run:return result
+    # Small objects can benefit from a tighter field of view. Require the
+    # second prediction to agree on which boundaries terminate in the hole.
+    context=max(256,round(3.5*span+2*margin))
+    if context<min(512,max(w,h)):
+        close=_patch(original,gate,margin,original.copy(),texture,"lama",context=context)
+        detail=detect(original,gate,margin,close)
+        if (detail and detail.turns==run.turns and np.array_equal(detail.lines,run.lines)
+                and max(abs(a-b) for a,b in zip(detail.ends,run.ends))<=span*.16):
+            # Keep the regular pass's feathered perimeter unchanged.
+            mask=np.rot90(detail.mask,-detail.turns).astype("uint8")*255
+            result.paste(close.crop(detail.rect),detail.rect,Image.fromarray(mask))
+            run=detail
+    if report is not None:report["structure"]="已沿可见直边补绘背景"
+    return refine(original,result,run)
 
 def native_strip(src,hole):
     """Overlapping full-density windows for long, narrow occlusions."""
@@ -480,10 +502,10 @@ def consensus(tile,mask,first):
     correction=ndi.gaussian_filter(np.mean(estimates,axis=0)-base,(2.2,2.2,0))
     return Image.fromarray(np.clip(np.rint(base+correction),0,255).astype('uint8'))
 
-def _patch(original,gate,margin,result,texture,engine):
+def _patch(original,gate,margin,result,texture,engine,*,context=None):
     w,h=original.size
     l,t,r,b=gate.getbbox()
-    side=int(max(512,max(r-l,b-t)*1.7+margin*2))
+    side=context or int(max(512,max(r-l,b-t)*1.7+margin*2))
     side=min(max(w,h),side)
     x=int(np.clip((l+r-side)//2,min(0,w-side),max(0,w-side)))
     y=int(np.clip((t+b-side)//2,min(0,h-side),max(0,h-side)))
@@ -494,8 +516,7 @@ def _patch(original,gate,margin,result,texture,engine):
     # edge is mirrored into the context and copied straight back by LaMa.
     area=np.pad(np.asarray(gate.crop(valid)),padding,mode='reflect')
     hole=Image.fromarray(ndi.maximum_filter(area,size=margin*2+1))
-    src=original.convert('RGB')
-    region=np.pad(np.asarray(src.crop(valid)),padding+((0,0),),mode='reflect')
+    region=np.pad(np.asarray(original.crop(valid).convert('RGB')),padding+((0,0),),mode='reflect')
     tile=Image.fromarray(region)
     small=tile.resize((512,512),Image.Resampling.LANCZOS)
     mask=hole.resize((512,512),Image.Resampling.BILINEAR)
@@ -518,5 +539,9 @@ def _patch(original,gate,margin,result,texture,engine):
     elif texture:
         patch=broad_detail(tile,hole,patch)
     blend=hole.filter(ImageFilter.GaussianBlur(min(1.5,margin/3)))
+    if engine=="auto":
+        # Resampling a large patch can change pixels even outside the hole.
+        # Feather on the inside of the requested margin only.
+        blend=Image.fromarray(np.minimum(np.asarray(blend),np.asarray(hole)))
     result.paste(patch.convert('RGBA'),(x,y),blend)
     return result

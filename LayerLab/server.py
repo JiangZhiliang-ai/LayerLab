@@ -59,7 +59,7 @@ def run(route,d):
         from object_patch import repair_object
         return repair_object(d)
     if route=='/api/repair':
-        return repair(d['src'],d['layer'],d.get('margin',10),track=True,covered=d.get('covered'),texture=d.get('texture') is True,engine=d.get('engine','lama'))
+        return repair(d['src'],d['layer'],d.get('margin',10),track=True,covered=d.get('covered'),texture=d.get('texture') is True,engine=d.get('engine','auto'))
     if route=='/api/touch' and d.get('action')=='retouch':
         from retouch import retouch
         return retouch(d)

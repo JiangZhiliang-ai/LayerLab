@@ -177,7 +177,7 @@
     <button id="r-mask" class="wide" hidden>编辑蒙版</button>
     <input id="r-name" aria-label="图层名" maxlength="90">
     <label id="r-radius">画笔半径 <input type="range" min="2" max="150" value="18"></label>
-    <label id="r-engineRow" hidden>背景补绘 <select id="r-engine" aria-label="背景补绘模型"><option value="lama">常规 · 默认</option><option value="multi">四向融合 · 较慢</option><option value="structure">直边延续 · 桌沿等</option></select></label>
+    <label id="r-engineRow" hidden>背景补绘 <select id="r-engine" aria-label="背景补绘模型"><option value="auto">自动 · 保留直边</option><option value="lama">常规</option><option value="multi">四向融合 · 较慢</option><option value="structure">直边延续 · 桌沿等</option></select></label>
     <div id="r-selection" hidden>
       <div id="r-pair-tools">
         <label id="r-seg-wrap" hidden><input type="checkbox" id="r-seg">轮廓精修 · SegRefiner</label>

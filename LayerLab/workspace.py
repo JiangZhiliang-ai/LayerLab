@@ -94,7 +94,7 @@ def coverage(mask,previous=None):
     out.putalpha(mask)
     return store(out)
 
-def repair(src,layer,margin=10,*,track=False,covered=None,texture=False,engine="lama"):
+def repair(src,layer,margin=10,*,track=False,covered=None,texture=False,engine="auto"):
     orig=photo(src).original
     if layer['fromId']!=src:raise ValueError('底图已改变，请重新点选')
     a=Image.new('L',orig.size)
