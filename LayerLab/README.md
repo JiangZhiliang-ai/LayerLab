@@ -114,7 +114,7 @@ npm ci
 - 自动定位可能拆错主体。原位置的遮挡内容由模型推断，放大检查边缘、细字和纹理。需要明确选取某个物件时可改用「按物件提取」。
 - 深度模型使用 [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) 的 [Small ONNX 量化版本](https://huggingface.co/onnx-community/depth-anything-v2-small)，本地文件为 `models/depth/dav2-small-int8.onnx`，加载时检查 SHA-256。不可用时按可见重叠关系排序，并在结果里标明。
 
-拖动房间里的物件 · 查看同图对照 · 逐图数据
+[拖动房间里的物件](https://jiangzhiliang-ai.github.io/LayerLab/precision/01-room.html) · [查看同图对照](https://jiangzhiliang-ai.github.io/LayerLab/precision/02-compare.html) · [逐图数据](https://jiangzhiliang-ai.github.io/LayerLab/precision/03-data.csv)
 
 ## Ming 拆图模式
 
@@ -131,7 +131,7 @@ npm ci
 
 旧任务可在「图层精修」→「按原图查看」中点「去重」。这会根据任务原图在右侧另建一组，可能比指定层数更多，原有编辑保留在旧组。对去重组点「原版」可另取 Ming 原始图层。用组旁的 PSD 按钮导出当前版本，原始 ZIP 始终保留模型直接输出。
 
-移开猫、花瓶和书查看对照 · 下载分层 PSD
+[移开猫、花瓶和书查看对照](https://jiangzhiliang-ai.github.io/LayerLab/precision/04-separate.html) · [下载分层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/precision/05-separate.psd)
 
 ### 局部修复
 
@@ -145,7 +145,7 @@ npm ci
 
 原始 Ming 图层和去重版均须保留任务原图与图层坐标。已裁切重绘、无法对齐的素材可用「画笔精修」。带光影效果的图层需先还原光影。导出当前修改请点图组旁的 PSD，原始 ZIP 不会更新。
 
-对比移开物件前后 · 六层 PSD
+[对比移开物件前后](https://jiangzhiliang-ai.github.io/LayerLab/precision/06-repair.html) · [六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/precision/07-repair.psd)
 
 ### 遮挡区域的结构还原
 
@@ -155,7 +155,7 @@ npm ci
 - **结构还原＋邻近阴影**仅在一侧边框清楚、另一侧有疑似暗影时提供。橙色标出修复范围外将被额外调整的区域。若橙色覆盖需要保留的内容，请切回「结构还原」。
 - **常规补绘**保留模型的补绘结果。没有可靠的结构或纹理参考时使用此项。
 
-切换版本可直接比较，无需重复推理。确认后点「应用修复」。比较三种效果 · 带阴影修正的六层 PSD
+切换版本可直接比较，无需重复推理。确认后点「应用修复」。[比较三种效果](https://jiangzhiliang-ai.github.io/LayerLab/precision/08-frame.html) · [带阴影修正的六层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/precision/09-frame.psd)
 
 ### 曲线、纹理与多重遮挡
 
@@ -169,7 +169,7 @@ npm ci
 
 **多重遮挡**　在有原图坐标的 Ming 图组中，先选中被挡住的底层，点「局部修复」→「多重遮挡」。勾选上方 1 到 8 个前景，点「预览联合修补」。用「移开物件」看露出的区域。如果前景之间也有遮挡，可以勾选「同时修补中间层」单独检查。以原图位置和当前堆叠顺序计算，预览不移动画布中的物件。一次应用后可用 ⌘Z 整体撤销。
 
-查看遮挡输入、修复结果和未遮挡参考 · 联合修补的五层 PSD
+[查看遮挡输入、修复结果和未遮挡参考](https://jiangzhiliang-ai.github.io/LayerLab/precision/10-occlusion.html) · [联合修补的五层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/precision/11-occlusion.psd)
 
 ## 自动识别与光影融合
 
@@ -196,7 +196,7 @@ npm ci
 3. 选中前景，点右侧「光影融合」。调节环境调色、投影浓度和方向，点击「还原」取消效果。在精修页面拖动后会重新估算。画面最亮处未必是真实光源，可手动选择向左或向右。悬空物体或云建议投影浓度设为零。
 4. 精修中可点「导出 PSD」，也可以点「应用到画布」。投影会展开为独立像素层，回到主画布后要同时选中投影和物体移动。合成 PNG 包含投影，单层 PNG 只保存主体。存入素材库保留未调色的原素材，适合在下一个场景重新适配。
 
-房间五层 PSD 含独立台灯、花瓶与花、书、猫摆件和补绘底图。沙滩三层 PSD 含背景、投影和调色主体。光影来自邻域统计与二维投影，地面起伏、镜面反射、复杂遮挡及真实三维光照仍需人工调整。
+[房间五层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/precision/12-detect.psd) 含独立台灯、花瓶与花、书、猫摆件和补绘底图。[沙滩三层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/precision/13-light.psd) 含背景、投影和调色主体。光影来自邻域统计与二维投影，地面起伏、镜面反射、复杂遮挡及真实三维光照仍需人工调整。
 
 ## 先试一次
 
@@ -210,8 +210,8 @@ npm ci
 
 ## 结果与边界
 
-- 房间四层 PSD 与 修补背景。示例使用预设框，先拆花瓶与花，再拆台灯，最后拆猫，并对桌面做两笔局部修补。后取出的物体可能含前一步补出的像素。
-- 沙滩与猫 PSD 与 合成预览。这是未融合的对照版本。
+- [房间四层 PSD](https://jiangzhiliang-ai.github.io/LayerLab/precision/14-room.psd) 与 [修补背景](https://jiangzhiliang-ai.github.io/LayerLab/precision/15-background.png)。示例使用预设框，先拆花瓶与花，再拆台灯，最后拆猫，并对桌面做两笔局部修补。后取出的物体可能含前一步补出的像素。
+- [沙滩与猫 PSD](https://jiangzhiliang-ai.github.io/LayerLab/precision/16-beach.psd) 与 [合成预览](https://jiangzhiliang-ai.github.io/LayerLab/precision/17-beach.png)。这是未融合的对照版本。
 - 可以自动识别候选，也可以指定对象逐件提取。树叶、反光、半透明玻璃易出现漏选或带色，遮挡后的物体与背景由模型推测。高精度修边不适用时，预览会标出「轻羽化」。图层是像素素材，没有自动文字排版或矢量还原。
 - JPEG、PNG、WebP 单文件上限 50 MB，任一边 16 至 12000 像素，总计不超过 2400 万像素。PSD 最多 64 层。导出的 PSD 包括隐藏层，合成 PNG 仅含可见层。
 - 「历史原图」只读取有对应原图的本地 Ming 输出。有效图层按透明通道有值大于 32 的像素计数，包括背景，不代表每层都是独立物体。
@@ -263,7 +263,7 @@ npm ci
 
 在「背景补绘」选择「直边延续 · 桌沿等」。手动提取和修补画笔都可用。系统从遮挡两侧寻找方向、对比度和明暗变化一致的边缘，在四向融合结果上只增强一条变弱的直边。无法可靠配对或直边已经清晰时保留四向融合。海平线、桌沿、门框适合尝试，浪花、散乱树枝和多层交错的轮廓不适用。每次处理后可撤销。默认仍为常规模式。
 
-实验对照使用 [MAT Places 权重](https://huggingface.co/spacepxl/MAT-inpainting-fp16) 和 spandrel-extra-arches 0.2.0，在独立测试环境中运行。该权重仅用于测试，工作台不需要加载。效果对比见 第五轮对照页。
+实验对照使用 [MAT Places 权重](https://huggingface.co/spacepxl/MAT-inpainting-fp16) 和 spandrel-extra-arches 0.2.0，在独立测试环境中运行。该权重仅用于测试，工作台不需要加载。效果对比见 [第五轮对照页](https://jiangzhiliang-ai.github.io/LayerLab/precision/18-edges.html)。
 
 ### 画笔精修 · 保护与重补
 

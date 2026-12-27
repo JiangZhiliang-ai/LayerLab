@@ -45,8 +45,53 @@ TYPES = {
 }
 
 
+# GitHub renders a linked HTML file as source. Serve the demos from Pages
+# in the public README and use relative links inside the offline ZIP.
+PRECISION_GUIDE = "LayerLab/README.md"
+PRECISION_WEB = "https://jiangzhiliang-ai.github.io/LayerLab/precision/"
+PRECISION_LOCAL = "../docs/precision/"
+PRECISION_SAMPLES = (
+    "01-room.html", "02-compare.html", "03-data.csv",
+    "04-separate.html", "05-separate.psd", "06-repair.html",
+    "07-repair.psd", "08-frame.html", "09-frame.psd",
+    "10-occlusion.html", "11-occlusion.psd", "12-detect.psd",
+    "13-light.psd", "14-room.psd", "15-background.png",
+    "16-beach.psd", "17-beach.png", "18-edges.html",
+)
+
+
+def precision_guide(data, prefix):
+    text = data.decode("utf-8")
+    found = []
+
+    def target(match):
+        label, url = match.groups()
+        if url.startswith("results/"):
+            raise SystemExit(f"Private result in {PRECISION_GUIDE}: {url}")
+        for base in (PRECISION_LOCAL, PRECISION_WEB):
+            if url.startswith(base):
+                filename = url[len(base):]
+                found.append(filename)
+                return f"[{label}]({prefix}{filename})"
+        return match.group(0)
+
+    result = re.sub(r"\[([^\]\n]+)\]\(([^)\n]+)\)", target, text)
+    if sorted(found) != sorted(PRECISION_SAMPLES):
+        missing = sorted(set(PRECISION_SAMPLES) - set(found))
+        extra = sorted(set(found) - set(PRECISION_SAMPLES))
+        raise SystemExit(f"Check {PRECISION_GUIDE} links: {len(found)} links, "
+                         f"missing {missing}, unknown {extra}, duplicates "
+                         f"{sorted({x for x in found if found.count(x) > 1})}")
+    return result.encode("utf-8")
+
+
+def archive_data(name, data):
+    return precision_guide(data, PRECISION_LOCAL) if name == PRECISION_GUIDE else data
+
+
 def sources():
     paths = {ROOT / name for name in FILES}
+    paths.update(ROOT / "docs/precision" / n for n in (*PRECISION_SAMPLES, "index.html"))
     for folder, types in TYPES.items():
         paths.update(p for p in (ROOT / folder).iterdir()
                      if p.suffix in types.split() and not p.name.startswith("."))
@@ -61,9 +106,8 @@ def sources():
                     "app/web/splits.js", "LayerLab/web/main.js"}:
             data = re.sub(rb"""(["'])[a-zA-Z]+[.](theme|panes[.]v1|direction[.]|waiting[.])(["'])""",
                           rb"\1layerlab.\2\3", data)
-        if name == "LayerLab/README.md":
-            # Local comparison files are not distributed. Keep their labels as text.
-            data = re.sub(rb"\[([^\]]+)\]\((results/[^)]+)\)", rb"\1", data)
+        if name == PRECISION_GUIDE:
+            data = precision_guide(data, PRECISION_WEB)
         files[name] = (data, 0o755 if path.suffix == ".command" else 0o644)
     return files
 
@@ -89,7 +133,8 @@ def check(files, archive, *, check_tree=True):
                                or (path.stat().st_mode & 0o111) != (mode & 0o111)):
                 problems.append(f"missing or different in release directory: {name}")
             entry = "LayerLab/" + name
-            if entry in entries and (z.read(entry) != data or (z.getinfo(entry).external_attr >> 16) & 0o777 != mode):
+            if entry in entries and (z.read(entry) != archive_data(name, data)
+                                     or (z.getinfo(entry).external_attr >> 16) & 0o777 != mode):
                 problems.append(f"different in ZIP: {name}")
     if problems:
         raise SystemExit("\n".join(problems))
@@ -109,7 +154,7 @@ def build(files):
                 info = ZipInfo.from_file(ROOT / name, "LayerLab/" + name, strict_timestamps=False)
                 info.create_system = 3
                 info.external_attr = (0o100000 | mode) << 16
-                z.writestr(info, data, compress_type=ZIP_DEFLATED)
+                z.writestr(info, archive_data(name, data), compress_type=ZIP_DEFLATED)
         if sources() != files:
             raise SystemExit("Source changed while packaging. Rebuild from the new version.")
         for name, (data, mode) in files.items():
